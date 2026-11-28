@@ -1,0 +1,84 @@
+{
+  "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
+  "id": "plugin-manager",
+  "name": "Plugin Manager",
+  "version": "0.1.0",
+  "description": "Autonomous plugin lifecycle manager: create, install, update, refresh, info, library, vendor, share, and audit Total Recall plugins and their skills.",
+  "license": "MIT",
+  "auth": {
+    "plugin": "auth",
+    "methods": [
+      "passkey",
+      "google-oauth2"
+    ],
+    "session_verification": true
+  },
+  "gate": {
+    "tasks": [
+      "Manage Total Recall plugins",
+      "Create, install, update, refresh, vendor, or inspect plugins",
+      "Audit plugin SKILL.md and manifest.skills coverage"
+    ],
+    "router": {
+      "pattern": "plugin-manager\\s+(list|info|refresh|create|install|update|vendor|audit-skills)",
+      "use": "total-recall plugin-manager <subcommand>"
+    },
+    "owned_commands": []
+  },
+  "use_cases": [
+    "software-development"
+  ],
+  "cli": {
+    "command": "plugin-manager",
+    "handler": "./cli.mjs",
+    "subcommands": [
+      { "name": "status", "description": "Show implemented Plugin Manager subcommands", "effect": "read", "output": "json" },
+      { "name": "list", "description": "List installed plugins with source and sharing state", "effect": "read", "output": "text" },
+      { "name": "library", "description": "Inspect installed plugin CLI operation library", "effect": "read", "output": "json" },
+      { "name": "chunks", "description": "Search installed SSSS UI chunks and validate owner files", "effect": "read", "output": "text" },
+      { "name": "refresh", "description": "Rebuild installed command inventories and instruction surfaces", "effect": "write", "output": "json" },
+      { "name": "info", "description": "Show manifest, provenance, hash and task history for a plugin", "effect": "read", "output": "text" },
+      { "name": "available", "description": "List bundled plugins available to install", "effect": "read", "output": "text" },
+      { "name": "peers", "description": "List plugins shared by mesh peers", "effect": "read", "output": "text" },
+      { "name": "search", "description": "Search bundled and peer plugins", "effect": "read", "output": "json" },
+      { "name": "update", "description": "Reinstall plugins whose source moved ahead", "effect": "write", "output": "json" },
+      { "name": "create", "description": "Scaffold a new Total Recall plugin (with SKILL.md by default)", "effect": "write", "output": "text" },
+      { "name": "install", "description": "Install a plugin from bundled id, path, git URL, HTTPS share link, or peer", "effect": "write", "output": "text" },
+      { "name": "remove", "description": "Uninstall a plugin from the shared folder", "effect": "write", "output": "text" },
+      { "name": "on", "description": "Enable a plugin for this repo or --all-repos", "effect": "write", "output": "text" },
+      { "name": "off", "description": "Disable a plugin for this repo or --all-repos", "effect": "write", "output": "text" },
+      { "name": "on-use", "description": "Enable a plugin on deliberate use", "effect": "write", "output": "text" },
+      { "name": "share", "description": "Offer an installed plugin by direct link and mesh", "effect": "write", "output": "text" },
+      { "name": "unshare", "description": "Stop offering an installed plugin", "effect": "write", "output": "text" },
+      { "name": "publish", "description": "Publish an installed plugin to the Store and generate a share link", "effect": "write", "output": "json" },
+      { "name": "monetize", "description": "Configure plugin pricing, billing period, and payout recipient", "effect": "write", "output": "json" },
+      { "name": "license", "description": "Check, activate, or checkout a plugin license", "effect": "write", "output": "json" },
+      { "name": "vendor", "description": "Vendor a plugin into a project as a brick", "effect": "write", "output": "text" },
+      { "name": "audit-skills", "description": "Verify every installed plugin ships SKILL.md and manifest.skills", "effect": "read", "output": "json" }
+    ]
+  },
+  "status": {
+    "command": "status",
+    "refresh_seconds": 60
+  },
+  "ui": {
+    "home": "home",
+    "design_tokens": "DESIGN.md",
+    "elements": [
+      {
+        "id": "home",
+        "kind": "panel",
+        "tag": "tr-plugin-manager-home",
+        "module": "ui/home.js",
+        "description": "Plugin Manager lifecycle console and SKILL.md coverage audit"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "plugin-manager",
+      "path": "./skills/plugin-manager/SKILL.md",
+      "description": "Autonomous plugin lifecycle manager: create, install, update, refresh, info, library, vendor, share, and audit Total Recall plugins and their skills."
+    }
+  ]
+}
