@@ -35,3 +35,5 @@
 | 2026-11-21T07:52:26.089Z | Codex | Updated README and checked PNG, links and Git diff | All scoped local checks passed | [README quick start](../../../../README.md#quick-start) |
 | 2026-11-21T07:54:24.148Z | Codex | First documentation attempt could not create the in-progress folder (ENOENT) | Created only the missing docs parent, then succeeded | This tracker |
 | 2026-11-21T07:54:24.148Z | Codex | Re-ran the checked command, inspected screenshot, resolved new links and rebuilt compact screenshot | Local checks passed; node --test test/manifest.test.mjs tests 2, pass 2, fail 0 | [Local CLI screenshot](quickstart.png) |
+
+- 2026-12-01T21:02:46Z — Codex verified the owner dependency update to SSSS 0.14.8. The configured gate commands passed on the Mac mini. Project scaffold repair separately reported a current 0.14.8 receipt.
