@@ -37,3 +37,5 @@
 | 2026-11-21T07:54:24.148Z | Codex | Re-ran the checked command, inspected screenshot, resolved new links and rebuilt compact screenshot | Local checks passed; node --test test/manifest.test.mjs tests 2, pass 2, fail 0 | [Local CLI screenshot](quickstart.png) |
 
 - 2026-12-01T21:02:46Z — Codex verified the owner dependency update to SSSS 0.14.8. The configured gate commands passed on the Mac mini. Project scaffold repair separately reported a current 0.14.8 receipt.
+
+- 2026-12-01T21:43:12Z — Codex found that the cloud install linked to a legacy directory without Git metadata, which made the owner fast-forward fail. Replaced it from owner Git main at `f0edd5d` through the mesh and managed installer. The installer retained the previous source, compiled the live inventory and exited zero. The installed v0.1.0 manifest and direct dependency both report SSSS 0.14.8. The owner suite passed 2 tests on the Mini.
