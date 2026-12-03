@@ -17,3 +17,9 @@ A new operator can tell what Plugin Manager does, run `total-recall plugin-manag
 - The owner README links to [Local CLI screenshot](quickstart.png) and distinguishes local discovery from the practical workflow.
 - Read the implemented-operation list, including `available` and `audit-skills`.
 - State changes and any provider prerequisites are stated beside their commands.
+
+## DEP-STORE-01 requirements
+
+- Inventory the source checkout behind each installed plugin by joining Total Recall's installed inventory and registered projects. Report exact declared specs, installed package versions, physical paths, and the layout. Identify separate installations of the same version, same-target shared links, ambiguous sources, missing installations and drift.
+- Apply only to an explicitly chosen source checkout during an operator-confirmed maintenance window. Preserve authored dependency specs, npm lock bytes, existing runtime paths, and rollback archives. Require a proven shared host realpath and refuse any lock, graph, native runtime or active-use mismatch before the switch.
+- Keep the shared layout on subsequent frozen pnpm installs through persisted project settings. Verify on disposable Mac mini fixtures. Production rollout and changes to other owners' installers require separate work.

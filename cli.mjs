@@ -7,6 +7,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { parseArgs } from "node:util";
+import { liveDependencyInventory } from "./dependency-inventory.mjs";
+import { migrateDependency } from "./dependency-migration.mjs";
 
 const DELEGATED = [
   "list", "library", "chunks", "refresh", "info", "available", "peers",
@@ -61,8 +64,72 @@ function auditSkills(args) {
   if (missing.length > 0) process.exitCode = 1;
 }
 
+const DEPENDENCY_OPTIONS = {
+  json: { type: "boolean" },
+  help: { type: "boolean", short: "h" },
+};
+
+function dependencyResult(values, data, lines) {
+  if (process.env.TR_PLUGIN_COMMAND_MODE === "composable") return { data };
+  console.log(values.json ? JSON.stringify(data, null, 2) : lines.join("\n"));
+}
+
+function dependencyFailure(args, error) {
+  if (process.env.TR_PLUGIN_COMMAND_MODE === "composable") throw error;
+  process.exitCode = 1;
+  if (args.includes("--json")) console.log(JSON.stringify({ ok: false, error: error.message }));
+  else console.error(`Plugin Manager: ${error.message}`);
+}
+
+function auditDependencies(args) {
+  try {
+    const { values } = parseArgs({ args, options: DEPENDENCY_OPTIONS });
+    if (values.help) return console.log("Usage: total-recall plugin-manager dependency-audit [--json]");
+    const report = liveDependencyInventory();
+    const duplicates = new Set(report.groups.filter(({ duplicated }) => duplicated).map(({ version }) => version));
+    const owners = report.owners.map((owner) => {
+      const layout = owner.installed?.layout ?? owner.status;
+      const version = owner.installed?.version ?? "missing";
+      const repeated = duplicates.has(version) ? " (multiple physical targets)" : "";
+      return `  ${owner.id}: ${layout} | declared ${Object.values(owner.declared ?? {}).join(", ") || "none"} | installed ${version}${repeated}`;
+    });
+    return dependencyResult(values, report, [`${report.checkoutCount} owner checkouts for ${report.installedPlugins} installed plugins`, ...owners]);
+  } catch (error) {
+    return dependencyFailure(args, error);
+  }
+}
+
+async function migrateDependencies(args) {
+  try {
+    const { values } = parseArgs({ args, options: {
+      ...DEPENDENCY_OPTIONS,
+      plugin: { type: "string" },
+      checkout: { type: "string" },
+      "shared-host": { type: "string" },
+      apply: { type: "boolean" },
+      quiesced: { type: "boolean" },
+    } });
+    if (values.help) return console.log("Usage: total-recall plugin-manager dependency-migrate --plugin ID --checkout PATH [--apply --quiesced --shared-host REALPATH] [--json]");
+    if (!values.plugin || !path.isAbsolute(values.checkout ?? "")) throw new Error("Select an installed owner with --plugin ID and --checkout ABSOLUTE_PATH");
+    const report = liveDependencyInventory();
+    const checkout = fs.realpathSync(values.checkout);
+    const owner = report.owners.find((row) => row.id === values.plugin && row.checkout === checkout);
+    if (!owner) throw new Error("No unambiguous installed plugin owner matches the selected ID and checkout");
+    const result = await migrateDependency(owner, { apply: values.apply, quiesced: values.quiesced, sharedHost: values["shared-host"] });
+    return dependencyResult(values, { ok: true, ...result }, [
+      `${owner.id} ${result.status}: ${checkout}`,
+      ...(result.sharedHost ? [`  Shared host: ${result.sharedHost}`] : []),
+      ...(result.rollback ? [`  Rollback: ${result.rollback}`] : []),
+    ]);
+  } catch (error) {
+    return dependencyFailure(args, error);
+  }
+}
+
 const IMPLEMENTED = {
   "audit-skills": auditSkills,
+  "dependency-audit": auditDependencies,
+  "dependency-migrate": migrateDependencies,
   ...Object.fromEntries(DELEGATED.map((cmd) => [cmd, (rest) => delegateToCorePlugin(cmd, rest)]))
 };
 

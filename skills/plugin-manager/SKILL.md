@@ -16,4 +16,6 @@ Use this plugin when creating, installing, inspecting, refreshing, updating, ven
 ## Commands
 - `total-recall plugin-manager status --json` — list implemented subcommands.
 - `total-recall plugin-manager audit-skills --json` — verify all installed plugins declare `manifest.skills` and ship `SKILL.md`.
+- `total-recall plugin-manager dependency-audit --json` — read installed owner host versions, realpaths and shared targets.
+- `total-recall plugin-manager dependency-migrate --plugin ID --checkout ABSOLUTE_PATH --json` — preview one owner. Apply only during a quiesced maintenance window with `--apply --quiesced --shared-host APPROVED_REALPATH`. Retain the reported rollback directory.
 - `total-recall plugin-manager list|info|library|refresh|create|install|update|vendor` — delegates to `total-recall plugin <cmd>`.

@@ -5,6 +5,10 @@
   "version": "0.1.0",
   "description": "Autonomous plugin lifecycle manager: create, install, update, refresh, info, library, vendor, share, and audit Total Recall plugins and their skills.",
   "license": "MIT",
+  "reuse": {
+    "commands": [],
+    "owned": "Manage owner dependency layout using the Total Recall core plugin and project brain inventories."
+  },
   "auth": {
     "plugin": "auth",
     "methods": [
@@ -17,10 +21,11 @@
     "tasks": [
       "Manage Total Recall plugins",
       "Create, install, update, refresh, vendor, or inspect plugins",
-      "Audit plugin SKILL.md and manifest.skills coverage"
+      "Audit plugin SKILL.md and manifest.skills coverage",
+      "Audit and migrate plugin owner dependencies to the machine's shared store"
     ],
     "router": {
-      "pattern": "plugin-manager\\s+(list|info|refresh|create|install|update|vendor|audit-skills)",
+      "pattern": "plugin-manager\\s+(list|info|refresh|create|install|update|vendor|audit-skills|dependency-audit|dependency-migrate)",
       "use": "total-recall plugin-manager <subcommand>"
     },
     "owned_commands": []
@@ -54,7 +59,22 @@
       { "name": "monetize", "description": "Configure plugin pricing, billing period, and payout recipient", "effect": "write", "output": "json" },
       { "name": "license", "description": "Check, activate, or checkout a plugin license", "effect": "write", "output": "json" },
       { "name": "vendor", "description": "Vendor a plugin into a project as a brick", "effect": "write", "output": "text" },
-      { "name": "audit-skills", "description": "Verify every installed plugin ships SKILL.md and manifest.skills", "effect": "read", "output": "json" }
+      { "name": "audit-skills", "description": "Verify every installed plugin ships SKILL.md and manifest.skills", "effect": "read", "output": "json" },
+      { "name": "dependency-audit", "description": "Inspect source checkout host versions and physical dependency targets", "effect": "read", "output": "json", "timeout_ms": 95000 },
+      {
+        "name": "dependency-migrate",
+        "description": "Preview or migrate one selected plugin source checkout to the approved shared dependency target",
+        "effect": "write",
+        "output": "json",
+        "timeout_ms": 600000,
+        "args": [
+          { "name": "plugin", "flag": "--plugin", "type": "string", "label": "Installed plugin ID", "required": true },
+          { "name": "checkout", "flag": "--checkout", "type": "string", "label": "Absolute owner checkout path", "required": true },
+          { "name": "sharedHost", "flag": "--shared-host", "type": "string", "label": "Approved absolute shared host realpath" },
+          { "name": "apply", "flag": "--apply", "type": "boolean", "label": "Apply the migration" },
+          { "name": "quiesced", "flag": "--quiesced", "type": "boolean", "label": "Checkout users and installers have been stopped" }
+        ]
+      }
     ]
   },
   "status": {

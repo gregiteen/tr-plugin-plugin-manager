@@ -22,6 +22,14 @@ Run `total-recall plugin-manager available --json` to list bundled plugin candid
 
 The installed Plugin Manager delegates common operations to Total Recall core. `available` covers bundled sources. Search and mesh or Store operations can contact other services. Installation, updates, publishing and sharing are separate state-changing actions.
 
+### Shared host dependencies
+
+Run `total-recall plugin-manager dependency-audit --json` to see each installed plugin's owner checkout, exact pin, installed version and package realpath. Version groups report distinct physical targets and checkouts that share a target.
+
+Preview a selected owner with `total-recall plugin-manager dependency-migrate --plugin ID --checkout ABSOLUTE_PATH --json`. To apply during that checkout's maintenance window, add `--apply --quiesced --shared-host APPROVED_REALPATH`. The approved target must be an existing package directory in the machine's pnpm global virtual store. Run the migration from outside the target checkout.
+
+The migration verifies npm and pnpm lock resolution, stages a frozen install, tests the shared runtime, and exchanges dependency trees atomically. It reports the sibling rollback directory containing the previous tree, `package.json.before`, and the original npm lock. Frozen pnpm installs use the persisted global store configuration.
+
 ## Sharing
 
 Offer it to your other Total Recall nodes over the mesh:

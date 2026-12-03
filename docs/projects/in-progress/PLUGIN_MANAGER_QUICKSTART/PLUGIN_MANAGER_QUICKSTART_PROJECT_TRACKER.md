@@ -26,6 +26,20 @@
 - 2026-11-21: Re-ran the checked first workflow successfully; validated all new relative links and the five project files.
 - 2026-11-21: `total-recall plugin-manager status --json` exited 0. [Local CLI screenshot](quickstart.png).
 
+## DEP-STORE-01
+
+- [x] Audit the installed inventory, host pins and physical owner directories on the Mac mini.
+- [x] Implement the dependency inventory and guarded per-checkout migration.
+- [x] Verify frozen install, lock and peer parity, shared realpath, native runtime and rollback in disposable fixtures.
+- [x] Record package-manager refresh follow-ups and hand the checkout to the harness.
+
+### Rollout dependencies
+
+- Total Recall Core must use the declared manager and frozen lock for copied plugin hydration in `src/core/plugin-store.mjs`, including copied updates and replacements. `ensure-dependencies.mjs` already honors the pnpm declaration.
+- Total Recall Core must update `src/core/brain-updates.mjs` to accept approved global-store realpaths, preserve a usable tree on update failure, and keep the workspace override in sync with the SSSS pin. The periodic updater currently treats the verified path as outside the checkout.
+- Metaharness must respect pnpm and frozen locks in `cloudroom/setup.sh` when bootstrapping opted-in owner checkouts. Coordinated rollout and rollback archive retention remain with the coordinator.
+- Align conflicting owner locks before applying one shared target to the whole fleet. The Plugin Manager and Maps manifest-only installs both preserved their npm locks and resolved different graph hashes for the 3.52.19 host. Owner lock changes are outside this candidate.
+
 ## Action Log
 
 | Timestamp (UTC) | Agent | Action / files or commands | Result | Evidence |
@@ -39,3 +53,10 @@
 - 2026-12-01T21:02:46Z — Codex verified the owner dependency update to SSSS 0.14.8. The configured gate commands passed on the Mac mini. Project scaffold repair separately reported a current 0.14.8 receipt.
 
 - 2026-12-01T21:43:12Z — Codex found that the cloud install linked to a legacy directory without Git metadata, which made the owner fast-forward fail. Replaced it from owner Git main at `f0edd5d` through the mesh and managed installer. The installer retained the previous source, compiled the live inventory and exited zero. The installed v0.1.0 manifest and direct dependency both report SSSS 0.14.8. The owner suite passed 2 tests on the Mini.
+
+- 2026-12-03T02:21Z — Codex verified 43 inventory entries and 33 distinct regular owner copies pinned, locked and installed at 3.52.19. The assigned Metaharness checkout is separately pinned at 3.52.16. Baseline owner tests passed 2 of 2. Full quality run found a live machine-wide lock (PID 5039). The audit checker passed after recording the current checkout commit.
+- 2026-12-03T02:21Z — A manifest-only Mac mini pilot resolved a shared 3.52.19 host using pnpm 12.4.1 and passed the host CLI, SQLite and bcrypt probes. The coordinator independently matched Maps and Translator at one shared realpath with 280 KiB local projections. Lock and peer validation remains required before switching a checkout.
+- 2026-12-03T02:35Z — Codex exercised the two new commands through installed Total Recall with an isolated plugin registry. Preview was read-only. Apply rejected absent quiescence and an open checkout. Forced exchange failures before and after the native swap kept or restored the original inode and usable CLI. Both Maps and Translator resolved 418 locked package pairs and shared the global store target ending in `3e70de9ddc865490fe9b12b938e0efa6f7b3ac761b337f69259c50691736a28a/node_modules/total-recall-brain`. Both passed ESM, SQLite, bcrypt, CLI and frozen reinstallation checks, kept the original npm lock bytes, and projected 280 KiB each. Core freshly hydrated another Maps projection from the frozen pnpm lock. The updater's existing checkout-prefix condition rejected its canonical target.
+- 2026-12-03T02:35Z — Codex verified 8 of 8 owner tests, plugin compliance, manifest reuse, the Project Management audit checker and the scoped Git diff. The first full run exposed a manifest argument naming error, corrected to `sharedHost`. A repeat full run found a live machine-wide lock in a separate Metaharness checkout. The assigned package manifest and npm lock have no diff. The harness owns the commit.
+- 2026-12-03T02:37Z — Codex compared live owner manifests and locks in disposable directories. The Plugin Manager import preserved 419 resolution pairs and produced host graph `687d12567f330acb4e8d14cac5986ad6ad2a096297d83ac932db0e08f484347c`. Maps preserved 418 and produced `3e70de9ddc865490fe9b12b938e0efa6f7b3ac761b337f69259c50691736a28a`. The first transitive difference is `@peculiar/asn1-android` at 2.11.1 for Plugin Manager and 2.11.0 for Maps.
+- 2026-12-03T02:38Z — The installed CLI rejected an apply of the Plugin Manager graph to the disposable Maps owner. The fixture retained its original `node_modules` inode and byte-identical npm manifest and lock. SSSS conformance, plugin compliance, and all 8 tests passed as individual configured checks. The combined quality runner remained busy with PID 48644 in a separate Metaharness checkout. All owned dependency fixtures exited and were removed.
