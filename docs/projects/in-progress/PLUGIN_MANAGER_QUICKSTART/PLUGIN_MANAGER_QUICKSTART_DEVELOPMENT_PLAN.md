@@ -19,3 +19,5 @@
 2. Implement the read-only inventory and explicit per-owner migration commands. Declare effects and structured arguments in the manifest.
 3. Stage and validate a frozen lock, shared package target and runtime. Preserve the legacy tree and original manifest with an atomic switch and check for active processes and concurrent changes.
 4. Cover inventory provenance and ambiguity, lock drift, stage failure, busy checkout, atomic exchange, repeated frozen installs and preservation of the old tree. Run the owner suite and a disposable CLI fixture on the Mini. Record any npm-only callers for the coordinator.
+
+Update the Plugin Manager skill through the installed Skill Manager export, preview and apply sequence. Verify the new revision, the stored source and the matching plugin declaration.

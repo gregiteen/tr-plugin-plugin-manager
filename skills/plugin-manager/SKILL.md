@@ -10,7 +10,7 @@ Use this plugin when creating, installing, inspecting, refreshing, updating, ven
 
 ## Rules
 1. Never hand-build `plugin.json` or plugin folder layout from scratch — always use `total-recall plugin create <id> ...` (which ships `skills/<id>/SKILL.md` and `manifest.skills` by default).
-2. Always keep `SKILL.md` (`repo_scoped: false` for shared plugins) and `manifest.skills` in sync, then run `total-recall skill-manager optimize --package <skillDir> --json` and `total-recall skill register <skillDir> --global`.
+2. Keep `manifest.skills` aligned with the declared skill. Use Skill Manager to update the canonical skill, and record the requirement and resulting source revision in the owning project.
 3. After plugin changes, run `total-recall plugin refresh` and verify with `total-recall plugin info <id>` and `total-recall plugin-manager audit-skills --json`.
 
 ## Commands
