@@ -26,9 +26,14 @@ The installed Plugin Manager delegates common operations to Total Recall core. `
 
 Run `total-recall plugin-manager dependency-audit --json` to see each installed plugin's owner checkout, exact pin, installed version and package realpath. Version groups report distinct physical targets and checkouts that share a target.
 
-Preview a selected owner with `total-recall plugin-manager dependency-migrate --plugin ID --checkout ABSOLUTE_PATH --json`. To apply during that checkout's maintenance window, add `--apply --quiesced --shared-host APPROVED_REALPATH`. The approved target must be an existing package directory in the machine's pnpm global virtual store. Run the migration from outside the target checkout.
+Preview a selected owner with `total-recall plugin-manager dependency-migrate --plugin ID --checkout ABSOLUTE_PATH --json`. During the checkout's maintenance window, add `--apply --quiesced` and select a target:
 
-The migration verifies npm and pnpm lock resolution, stages a frozen install, tests the shared runtime, and exchanges dependency trees atomically. It reports the sibling rollback directory containing the previous tree, `package.json.before`, and the original npm lock. Frozen pnpm installs use the persisted global store configuration.
+- `--provision-first` provisions the shared host from this owner's exact npm lock. It refuses while an installed owner already uses a shared target for that version.
+- `--shared-host APPROVED_REALPATH` migrates a compatible owner to the approved package directory in the machine's pnpm global virtual store.
+
+Run the migration from outside the target checkout. The result reports the verified `sharedHost` and the sibling `rollback` directory. Keep the rollback through the owner's verification. Once verification passes, run `total-recall plugin-manager dependency-finalize --plugin ID --checkout ABSOLUTE_PATH --rollback RECORDED_PATH --apply --quiesced --json` during a maintenance window. Finalization rechecks the active shared target and removes the recorded archive.
+
+The migration verifies npm and pnpm lock resolution, stages a frozen install, tests the shared runtime, and exchanges dependency trees atomically. Frozen pnpm installs use the persisted global store configuration.
 
 ## Sharing
 

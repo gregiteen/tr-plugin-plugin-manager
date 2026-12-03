@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { dependencyInventory, HOST } from "../dependency-inventory.mjs";
 import { npmLockConfiguration, projectLockDocument, verifyImportedLock, workspaceOverrides } from "../dependency-lock.mjs";
@@ -148,5 +150,136 @@ test("migration preview is read-only and apply requires confirmed quiescence", a
   assert.equal(result.status, "preview");
   assert.deepEqual(fs.readdirSync(checkout), before);
   await assert.rejects(migrateDependency(owner, { apply: true }), /requires --quiesced/);
+  await assert.rejects(migrateDependency(owner, { apply: true, provisionFirst: true }), /requires --quiesced/);
+  await assert.rejects(migrateDependency(owner, { apply: true, quiesced: true }), /requires --shared-host/);
+  await assert.rejects(migrateDependency(owner, { provisionFirst: true, sharedHost: "/store/host" }), /Choose one/);
   assert.deepEqual(fs.readdirSync(checkout), before);
+});
+
+// Run with TR_DEPENDENCY_FIXTURE_ROOT pointing to the parent of the Maps and
+// Translator owner checkouts. The source manifests and locks are read only.
+const fixtureRoot = process.env.TR_DEPENDENCY_FIXTURE_ROOT;
+
+test("first provision, compatible migration and scoped finalization through Total Recall", {
+  skip: !fixtureRoot && "requires the real Maps and Translator fixture locks",
+  timeout: 900_000,
+}, async (t) => {
+  const { temp } = fixtures(t);
+  const agent = path.join(temp, "agent");
+  const plugins = path.join(agent, "skills", "total-recall", "plugins");
+  const store = path.join(temp, "isolated-store");
+  const env = { ...process.env, AGENT_DIR: agent, TR_RUNTIME_PLUGINS_DIR: plugins, pnpm_config_store_dir: store };
+  fs.mkdirSync(plugins, { recursive: true });
+  fs.symlinkSync(fileURLToPath(new URL("..", import.meta.url)), path.join(plugins, "plugin-manager"));
+
+  function command(program, args, cwd = temp) {
+    const result = spawnSync(program, args, { cwd, env, encoding: "utf8", timeout: 600_000, maxBuffer: 8 * 1024 * 1024 });
+    assert.ifError(result.error);
+    return result;
+  }
+
+  function succeeds(program, args, cwd) {
+    const result = command(program, args, cwd);
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    return result.stdout.trim();
+  }
+
+  function projection(id, source = path.join(fixtureRoot, `tr-plugin-${id}`)) {
+    const root = path.join(temp, id);
+    fs.mkdirSync(path.join(root, ".git"), { recursive: true });
+    for (const file of ["package.json", "package-lock.json"]) fs.copyFileSync(path.join(source, file), path.join(root, file));
+    writeJson(path.join(root, "plugin.json"), { id, name: id, version: "1.0.0", description: "Dependency migration fixture" });
+    succeeds("npm", ["ci", "--prefer-offline", "--ignore-scripts", "--no-audit", "--no-fund"], root);
+    fs.symlinkSync(root, path.join(plugins, id));
+    return root;
+  }
+
+  function args(operation, id, ...flags) {
+    return ["plugin-manager", operation, "--plugin", id, "--checkout", path.join(temp, id), ...flags, "--json"];
+  }
+
+  function rejected(operation, id, pattern, ...flags) {
+    const result = command("total-recall", args(operation, id, ...flags));
+    assert.notEqual(result.status, 0, result.stdout);
+    assert.match(result.stdout + result.stderr, pattern);
+  }
+
+  function migrate(id, ...flags) {
+    return JSON.parse(succeeds("total-recall", args("dependency-migrate", id, ...apply, ...flags)));
+  }
+
+  const apply = ["--apply", "--quiesced"];
+  const first = projection("maps");
+  const second = projection("translator");
+  const oldTree = fs.statSync(path.join(first, "node_modules")).ino;
+  const oldManifest = fs.readFileSync(path.join(first, "package.json"));
+  const oldLock = fs.readFileSync(path.join(first, "package-lock.json"));
+  const version = JSON.parse(oldManifest).devDependencies[HOST];
+  const physicalStore = succeeds("pnpm", ["store", "path"]);
+  assert.equal(fs.existsSync(path.join(physicalStore, "links")), false);
+
+  const core = await import(pathToFileURL(path.join(first, "node_modules", HOST, "src/core/brain-updates.mjs")).href);
+  const lock = core.brainUpdateLockPath(path.join(physicalStore, "links", HOST, version));
+  const fd = core.acquireBrainUpdateLock(lock, { waitMs: 0 });
+  try {
+    rejected("dependency-migrate", "maps", /Another update.*still holds/, ...apply, "--provision-first");
+  } finally {
+    fs.closeSync(fd);
+    fs.unlinkSync(lock);
+  }
+  assert.equal(fs.statSync(path.join(first, "node_modules")).ino, oldTree);
+  assert.deepEqual(fs.readFileSync(path.join(first, "package.json")), oldManifest);
+
+  const seeded = migrate("maps", "--provision-first");
+  assert.equal(seeded.status, "migrated");
+  assert.equal(seeded.version, version);
+  assert.ok(seeded.verifiedLockResolutions > 0);
+  assert.ok(seeded.sharedHost.startsWith(path.join(physicalStore, "links") + path.sep));
+  assert.equal(fs.realpathSync(path.join(first, "node_modules", HOST)), seeded.sharedHost);
+  assert.equal(fs.statSync(path.join(seeded.rollback, "node_modules")).ino, oldTree);
+  assert.deepEqual(fs.readFileSync(path.join(seeded.rollback, "package.json.before")), oldManifest);
+  assert.deepEqual(fs.readFileSync(path.join(first, "package-lock.json")), oldLock);
+  const registrations = path.join(physicalStore, "projects");
+  assert.deepEqual(fs.readdirSync(registrations).map((entry) => fs.realpathSync(path.join(registrations, entry))), [first]);
+  assert.ok(physicalStore.startsWith(store + path.sep));
+  succeeds("pnpm", ["store", "prune"]);
+  assert.equal(fs.realpathSync(path.join(first, "node_modules", HOST)), seeded.sharedHost);
+  rejected("dependency-migrate", "translator", /already uses a shared target/, ...apply, "--provision-first");
+
+  const reused = migrate("translator", "--shared-host", seeded.sharedHost);
+  assert.equal(reused.sharedHost, seeded.sharedHost);
+  assert.equal(fs.realpathSync(path.join(second, "node_modules", HOST)), seeded.sharedHost);
+  assert.equal(migrate("translator", "--shared-host", seeded.sharedHost).status, "already-shared");
+  succeeds("pnpm", ["install", "--frozen-lockfile", "--prod=false", "--offline"], first);
+  assert.equal(fs.realpathSync(path.join(first, "node_modules", HOST)), seeded.sharedHost);
+
+  rejected("dependency-finalize", "maps", /requires --apply/, "--rollback", seeded.rollback);
+  rejected("dependency-finalize", "maps", /same-parent rollback/, ...apply, "--rollback", reused.rollback);
+  const impostor = path.join(temp, ".tr-dependency-rollback-maps-unrecorded");
+  fs.mkdirSync(impostor);
+  fs.copyFileSync(path.join(seeded.rollback, "migration.json"), path.join(impostor, "migration.json"));
+  rejected("dependency-finalize", "maps", /Rollback does not match/, ...apply, "--rollback", impostor);
+
+  const activeHost = path.join(first, "node_modules", HOST);
+  const originalLink = fs.readlinkSync(activeHost);
+  const alternate = path.join(physicalStore, "links", "alternate", "node_modules", HOST);
+  writeJson(path.join(alternate, "package.json"), { name: HOST, version });
+  fs.unlinkSync(activeHost);
+  fs.symlinkSync(alternate, activeHost);
+  rejected("dependency-finalize", "maps", /Rollback does not match/, ...apply, "--rollback", seeded.rollback);
+  fs.unlinkSync(activeHost);
+  fs.symlinkSync(originalLink, activeHost);
+  const activeLock = path.join(first, "pnpm-lock.yaml");
+  const originalLock = fs.readFileSync(activeLock);
+  fs.unlinkSync(activeLock);
+  fs.writeFileSync(activeLock, Buffer.concat([originalLock, Buffer.from("\n# changed\n")]));
+  rejected("dependency-finalize", "maps", /graph or workspace settings changed/, ...apply, "--rollback", seeded.rollback);
+  fs.writeFileSync(activeLock, originalLock);
+
+  const final = JSON.parse(succeeds("total-recall", args("dependency-finalize", "maps", ...apply, "--rollback", seeded.rollback)));
+  assert.equal(final.status, "finalized");
+  assert.equal(fs.existsSync(seeded.rollback), false);
+  assert.equal(fs.realpathSync(activeHost), seeded.sharedHost);
+  assert.equal(fs.existsSync(reused.rollback), true);
+  assert.equal(fs.existsSync(impostor), true);
 });

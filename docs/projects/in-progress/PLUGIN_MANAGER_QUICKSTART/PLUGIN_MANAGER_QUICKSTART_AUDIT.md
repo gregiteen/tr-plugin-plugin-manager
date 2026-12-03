@@ -99,3 +99,9 @@ The candidate audit resolved 41 owner checkouts from 43 installed entries and re
 ### Skill Manager ownership
 
 Plugin Manager's primary skill directs agents to run a separate Core skill registration command after a skill change. Skill Manager's live export now resolves the Plugin Manager skill to its registered canonical source checkout. Greg directs skill updates through Skill Manager.
+
+The shared Maps and Translator pilot target no longer exists in the Mini's pnpm store. The current migration command requires an existing `--shared-host` and cannot safely seed the first target itself. A completed migration also retains the previous dependency tree until a separate cleanup step.
+
+The current installed CLI resolves 42 owner checkouts from 44 plugin entries. At 3.52.19 it reports 33 physical targets, none in the global virtual store. Maps and Translator each resolve a current direct npm copy. The pnpm import documentation confirms that import can change resolutions, so the existing parity check still gates installation. [pnpm import](https://pnpm.io/cli/import)
+
+An isolated pnpm 12.4.1 migration registered the same-parent staging directory in the store's `projects` registry. After the exchange, that registration points to the old npm tree. pnpm's prune traversal uses those project links, so the active owner needs its own registration before the stage registration is removed. [pnpm 12.4.1 project registry](https://github.com/pnpm/pnpm/blob/v12.4.1/pnpm/crates/store-dir/src/project_registry.rs)

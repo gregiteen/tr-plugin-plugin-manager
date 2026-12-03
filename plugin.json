@@ -25,7 +25,7 @@
       "Audit and migrate plugin owner dependencies to the machine's shared store"
     ],
     "router": {
-      "pattern": "plugin-manager\\s+(list|info|refresh|create|install|update|vendor|audit-skills|dependency-audit|dependency-migrate)",
+      "pattern": "plugin-manager\\s+(list|info|refresh|create|install|update|vendor|audit-skills|dependency-audit|dependency-migrate|dependency-finalize)",
       "use": "total-recall plugin-manager <subcommand>"
     },
     "owned_commands": []
@@ -63,7 +63,7 @@
       { "name": "dependency-audit", "description": "Inspect source checkout host versions and physical dependency targets", "effect": "read", "output": "json", "timeout_ms": 95000 },
       {
         "name": "dependency-migrate",
-        "description": "Preview or migrate one selected plugin source checkout to the approved shared dependency target",
+        "description": "Preview, provision the first shared target, or migrate one owner to an approved shared target",
         "effect": "write",
         "output": "json",
         "timeout_ms": 600000,
@@ -71,7 +71,22 @@
           { "name": "plugin", "flag": "--plugin", "type": "string", "label": "Installed plugin ID", "required": true },
           { "name": "checkout", "flag": "--checkout", "type": "string", "label": "Absolute owner checkout path", "required": true },
           { "name": "sharedHost", "flag": "--shared-host", "type": "string", "label": "Approved absolute shared host realpath" },
+          { "name": "provisionFirst", "flag": "--provision-first", "type": "boolean", "label": "Provision the first shared target for this exact version" },
           { "name": "apply", "flag": "--apply", "type": "boolean", "label": "Apply the migration" },
+          { "name": "quiesced", "flag": "--quiesced", "type": "boolean", "label": "Checkout users and installers have been stopped" }
+        ]
+      },
+      {
+        "name": "dependency-finalize",
+        "description": "Remove one recorded migration rollback after verifying the active shared owner",
+        "effect": "write",
+        "output": "json",
+        "timeout_ms": 120000,
+        "args": [
+          { "name": "plugin", "flag": "--plugin", "type": "string", "label": "Installed plugin ID", "required": true },
+          { "name": "checkout", "flag": "--checkout", "type": "string", "label": "Absolute owner checkout path", "required": true },
+          { "name": "rollback", "flag": "--rollback", "type": "string", "label": "Recorded absolute rollback directory", "required": true },
+          { "name": "apply", "flag": "--apply", "type": "boolean", "label": "Remove the recorded rollback" },
           { "name": "quiesced", "flag": "--quiesced", "type": "boolean", "label": "Checkout users and installers have been stopped" }
         ]
       }

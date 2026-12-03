@@ -32,6 +32,8 @@
 - [x] Implement the dependency inventory and guarded per-checkout migration.
 - [x] Verify frozen install, lock and peer parity, shared realpath, native runtime and rollback in disposable fixtures.
 - [x] Record package-manager refresh follow-ups and hand the checkout to the harness.
+- [x] Add guarded first-target provisioning and scoped rollback finalization.
+- [x] Verify the new CLI workflows in disposable Mac mini fixtures.
 
 ### Rollout dependencies
 
@@ -64,3 +66,10 @@
 - 2026-12-03T02:55Z — Codex applied the skill ownership requirement through the live Skill Manager export, preview and update commands. The canonical Plugin Manager skill changed from revision `0d807ec82abfdc82bef996f06f444091ef65308d11c821ad83a714c36e301d9e` to `1704732fe8f35900b6a176e7b9cf1d67285a53314d0ba607367a4c9110a8af08`. The readback matched the previewed revision, a stale request exited 1 with `STALE_REVISION`, and the plugin declaration check passed. The requirement is recorded in the skill and this project.
 
 - 2026-12-03T03:32Z — All three Plugin Manager gates passed on clean source `9a79caa` on the Mac mini with zero skipped. The installed audit and Maps preview remain verified. System Monitor's current dry run found no eligible dependency folders to remove and kept 43 protected folders. The installed Core updater and live checkout migration remain release work. Code Quality receipt `3a3a3bc8-150e-4b9e-bed1-6f0add15d3ec`.
+
+- 2026-12-03T03:48Z — The original 3.52.19 shared pilot path was absent from the Mini's pnpm store. The protected dependency inventory is still present. Added a first-target bootstrap and scoped rollback finalization requirement to DEP-STORE-01.
+
+- 2026-12-03T03:50Z — Codex ran the installed `dependency-audit`. It reported 44 installed plugins, 42 owner checkouts, and 33 physical targets for 3.52.19 with no active shared target. Maps and Translator still had current direct copies.
+- 2026-12-03T03:54Z — The first fixture attempt stopped at an uncached npm tarball in offline mode. Retried with cache preference for the fixture's npm installs and passed all nine tests. The actual pnpm stage was registered under its temporary path. Added final owner registration during the exchange so the migration survives store pruning.
+- 2026-12-03T03:57Z — `TR_DEPENDENCY_FIXTURE_ROOT=/Users/gregoryiteen/github npm test` exited 0 with nine passing and zero skipped on the Mac mini. With real Maps and Translator manifests and npm locks, the installed CLI rejected a held version lock, provisioned the Maps 3.52.19 graph in an empty isolated store, retained the original tree inode and npm lock, and kept the target through `pnpm store prune`. Translator first provisioning was refused and `--shared-host` migrated it to the same realpath. A repeated apply returned `already-shared`. Finalization refused a copied receipt, another owner's rollback, an alternate host realpath, and a changed active lock. It then removed only the recorded Maps archive and left the active target and Translator archive accessible. The focused fixture used the actual pnpm install, exchange and ESM, SQLite, bcrypt and CLI probes. All fixture state was disposable.
+- 2026-12-03T03:57Z — Owner SSSS engine conformance, plugin compliance, the five-file audit checker, installed CLI registration and `git diff --check` passed. Used the owner `npm test` directly while the Main Core release gate owned the machine-wide quality slot. Live dependencies were outside the apply scope.

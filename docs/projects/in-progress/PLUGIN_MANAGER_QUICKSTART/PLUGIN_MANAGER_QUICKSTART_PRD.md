@@ -25,3 +25,5 @@ A new operator can tell what Plugin Manager does, run `total-recall plugin-manag
 - Keep the shared layout on subsequent frozen pnpm installs through persisted project settings. Verify on disposable Mac mini fixtures. Production rollout and changes to other owners' installers require separate work.
 
 Plugin Manager must direct skill source changes through Skill Manager and record the governing requirement and verified revision in the owning project.
+
+Allow a selected migration to seed the first verified shared target for an exact Total Recall version. Require the same lock and native runtime verification. Refuse first provisioning while a shared target for that version is active and keep the existing explicit target workflow available. Keep the prior tree recoverable and allow explicit finalization only for a recorded rollback whose owner still resolves the exact verified target.

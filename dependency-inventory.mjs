@@ -19,6 +19,12 @@ export function fileIfPresent(file) {
   }
 }
 
+export function existingDirectory(directory) {
+  while (!fileIfPresent(directory)) directory = path.dirname(directory);
+  if (!fs.statSync(directory).isDirectory()) throw new Error(`Expected a directory: ${directory}`);
+  return directory;
+}
+
 export function inside(parent, candidate) {
   const relative = path.relative(parent, candidate);
   return relative !== "" && relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative);
@@ -62,7 +68,8 @@ export function globalVirtualStore(cwd = process.cwd()) {
     cwd, encoding: "utf8", timeout: 20_000, stdio: ["ignore", "pipe", "pipe"],
   }).trim();
   if (!path.isAbsolute(store)) throw new Error("pnpm returned an invalid store path");
-  return path.join(fs.realpathSync(store), "links");
+  const existing = existingDirectory(store);
+  return path.join(fs.realpathSync(existing), path.relative(existing, store), "links");
 }
 
 function gitCheckout(candidate, { standalone = false } = {}) {
@@ -140,14 +147,15 @@ export function dependencyInventory(installed, projects, store = null) {
   return { store, installedPlugins: installed.length, checkoutCount, owners, groups };
 }
 
-export function liveDependencyInventory() {
+export function liveDependencyInventory(store) {
   const installed = inventoryCommand(["plugin", "list", "--json"]);
   const projects = inventoryCommand(["brain", "list", "--json"]);
-  let store = null;
-  try {
-    store = globalVirtualStore();
-  } catch {
-    // npm-only hosts still need a readable inventory.
+  if (store === undefined) {
+    try {
+      store = globalVirtualStore();
+    } catch {
+      store = null; // npm-only hosts still need a readable inventory.
+    }
   }
   return dependencyInventory(installed, projects, store);
 }
