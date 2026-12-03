@@ -27,3 +27,10 @@ A new operator can tell what Plugin Manager does, run `total-recall plugin-manag
 Plugin Manager must direct skill source changes through Skill Manager and record the governing requirement and verified revision in the owning project.
 
 Allow a selected migration to seed the first verified shared target for an exact Total Recall version. Require the same lock and native runtime verification. Refuse first provisioning while a shared target for that version is active and keep the existing explicit target workflow available. Keep the prior tree recoverable and allow explicit finalization only for a recorded rollback whose owner still resolves the exact verified target.
+
+## Home console and SSSS block requirements
+
+- Give operators a single Home for installed inventory, bundled and peer discovery, and skill and dependency audits. Show live skill compliance and return operation results through the existing plugin command bridge.
+- Support inventory refresh and updates, installed plugin filtering, inspection and activation, catalog search, and on-demand audits. Installed plugin rows depend on a structured inventory response, as recorded in A-007.
+- Package the owner design tokens and three composable blocks: `plugin-inventory`, `plugin-store-lifecycle`, and `plugin-audits`. Their operation lists must collectively cover all 26 declared commands and each block must support the page and right surfaces.
+- Verify the default owner suite and the manifest, Home, design and block contracts with `record.mjs --home`. Check the installed row workflow against actual CLI response data when verifying Home interaction.

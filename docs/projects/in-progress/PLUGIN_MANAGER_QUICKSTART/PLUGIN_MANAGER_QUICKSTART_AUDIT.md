@@ -105,3 +105,15 @@ The shared Maps and Translator pilot target no longer exists in the Mini's pnpm 
 The current installed CLI resolves 42 owner checkouts from 44 plugin entries. At 3.52.19 it reports 33 physical targets, none in the global virtual store. Maps and Translator each resolve a current direct npm copy. The pnpm import documentation confirms that import can change resolutions, so the existing parity check still gates installation. [pnpm import](https://pnpm.io/cli/import)
 
 An isolated pnpm 12.4.1 migration registered the same-parent staging directory in the store's `projects` registry. After the exchange, that registration points to the old npm tree. pnpm's prune traversal uses those project links, so the active owner needs its own registration before the stage registration is removed. [pnpm 12.4.1 project registry](https://github.com/pnpm/pnpm/blob/v12.4.1/pnpm/crates/store-dir/src/project_registry.rs)
+
+## Home console and SSSS coverage audit (2026-12-03 UTC)
+
+Commit `06170ef` upgraded the [native Home console](../../../../ui/home.js) with Installed, Discover & Peers, and Audits & Dependencies views. The console adds skill coverage, inventory refresh and update controls, installed plugin inspection and activation controls, catalog search, bundled and peer listings, and an on-demand dependency audit. The commit also expanded the [owner design tokens](../../../../DESIGN.md) and added three [SSSS blocks](../../../../ui/chunks/) for inventory and activation, Store lifecycle and sharing, and skill and dependency audits.
+
+The validated block operation lists contain 9, 13, and 4 commands respectively. Their union matches all 26 operations declared in the [manifest](../../../../plugin.json). Each block supports the page and right surfaces and binds the native `home` panel. This establishes coverage of declared operation metadata. The native panel exposes a subset of those operations as controls.
+
+| ID | Severity | Finding | Evidence | Impact | Disposition |
+| --- | --- | --- | --- | --- | --- |
+| A-007 | P2-medium | The Installed view reads `audit-skills` response field `plugins` | [Home](../../../../ui/home.js) and [CLI handler](../../../../cli.mjs). The response contains `ok`, `total`, `compliant`, and `missing`. | The view falls back to raw `list` output. Filtering and per-plugin controls depend on structured rows. | Record the response contract and keep interactive row verification open. |
+
+The implementation handoff reports `npm test` at 8/8 and `record.mjs --home` at 11/11. The Mac mini checkout rerun passed all eight default tests, with zero failures and one optional Maps/Translator fixture skipped. The available Home verifier passed 10 of 10 checks with zero failures and warnings when pointed at the checkout's Total Recall binary. It checked the manifest contract, Auth declaration, native Home, owner design, each block, and complete operation coverage. The historical 11/11 count could not be independently reproduced with the available verifier. Browser interaction was outside this documentation review.

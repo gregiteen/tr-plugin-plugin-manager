@@ -23,3 +23,10 @@
 Update the Plugin Manager skill through the installed Skill Manager export, preview and apply sequence. Verify the new revision, the stored source and the matching plugin declaration.
 
 Exercise first provisioning with an empty global virtual store and use the resulting realpath for a compatible second owner. Check competing provisioning, wrong graphs, failed staging, rollback identity checks and safe finalization in disposable CLI fixtures. Use `npm test` on the Mini while the machine-wide quality gate is held. Checkpoint the verified owner source locally and leave rollout to a separate maintenance window.
+
+## Home console and SSSS block delivery
+
+1. Update the native Home console around installed inventory, discovery and audits, and define the console's palette, buttons, rows, status indicators and detail boxes in `DESIGN.md`. Delivered in `06170ef`.
+2. Add the inventory and activation, Store lifecycle, and audit blocks. Bind all 26 manifest operations across `plugin-inventory`, `plugin-store-lifecycle`, and `plugin-audits`, with each block targeting the native Home panel. Delivered in `06170ef`.
+3. Check the owner suite with `npm test`. Run the Plugin skill's `record.mjs . --home` with `TOTAL_RECALL_BIN` set to the checkout's binary so the verifier can load the manifest contract. Compare each validated block's operations with the manifest and record the observed counts in the tracker.
+4. For A-007, use a structured installed inventory response for the Installed view and verify filtering, inspection and activation against that response in an authenticated Home preview.

@@ -42,6 +42,16 @@
 - Metaharness must respect pnpm and frozen locks in `cloudroom/setup.sh` when bootstrapping opted-in owner checkouts. Coordinated rollout and rollback archive retention remain with the coordinator.
 - Align conflicting owner locks before applying one shared target to the whole fleet. The Plugin Manager and Maps manifest-only installs both preserved their npm locks and resolved different graph hashes for the 3.52.19 host. Owner lock changes are outside this candidate.
 
+## Home console and SSSS blocks
+
+- [x] Record `06170ef` for the [upgraded console](../../../../ui/home.js), [owner design](../../../../DESIGN.md), and the `plugin-inventory`, `plugin-store-lifecycle`, and `plugin-audits` blocks.
+- [ ] Resolve A-007 by supplying structured installed rows, then verify filtering, inspection and activation in an authenticated Home preview.
+
+### ✅ Phase 3 — Home and block contract verification
+
+- [x] Validate all three SSSS blocks. Their 9 inventory, 13 Store lifecycle, and 4 audit bindings cover all 26 manifest operations.
+- [x] Record the implementation handoff's 8/8 `npm test` and 11/11 `record.mjs --home` results alongside the checkout rerun. `npm test` passed all 8 default tests with 1 optional fixture skipped. The available Home verifier passed all 10 checks with 0 warnings using the checkout's Total Recall binary.
+
 ## Action Log
 
 | Timestamp (UTC) | Agent | Action / files or commands | Result | Evidence |
@@ -73,3 +83,6 @@
 - 2026-12-03T03:54Z — The first fixture attempt stopped at an uncached npm tarball in offline mode. Retried with cache preference for the fixture's npm installs and passed all nine tests. The actual pnpm stage was registered under its temporary path. Added final owner registration during the exchange so the migration survives store pruning.
 - 2026-12-03T03:57Z — `TR_DEPENDENCY_FIXTURE_ROOT=/Users/gregoryiteen/github npm test` exited 0 with nine passing and zero skipped on the Mac mini. With real Maps and Translator manifests and npm locks, the installed CLI rejected a held version lock, provisioned the Maps 3.52.19 graph in an empty isolated store, retained the original tree inode and npm lock, and kept the target through `pnpm store prune`. Translator first provisioning was refused and `--shared-host` migrated it to the same realpath. A repeated apply returned `already-shared`. Finalization refused a copied receipt, another owner's rollback, an alternate host realpath, and a changed active lock. It then removed only the recorded Maps archive and left the active target and Translator archive accessible. The focused fixture used the actual pnpm install, exchange and ESM, SQLite, bcrypt and CLI probes. All fixture state was disposable.
 - 2026-12-03T03:57Z — Owner SSSS engine conformance, plugin compliance, the five-file audit checker, installed CLI registration and `git diff --check` passed. Used the owner `npm test` directly while the Main Core release gate owned the machine-wide quality slot. Live dependencies were outside the apply scope.
+
+- 2026-12-03T07:08Z — Codex read the five project files and `total-recall git log -n 3`, then reviewed `06170ef` and validated the three blocks against the checkout manifest. The block bindings covered all 26 declared operations exactly. The Mac mini `npm test` rerun exited 0 with 8 passes and 1 optional fixture skipped. The first Home verifier run found no manifest validator. A rerun with `TOTAL_RECALL_BIN` set to the checkout binary exited 0 with 10 passes, zero failures, and zero warnings. The original 11/11 Home result comes from the implementation handoff.
+- 2026-12-03T07:09Z — Codex updated Audit, PRD, Architecture, Development Plan, and Tracker in order. The audit checker passed. The owner `audit-skills --json` handler returned `ok`, `total`, `compliant`, and `missing`, confirming A-007. The documentation changes are ready for the Metaharness commit.
