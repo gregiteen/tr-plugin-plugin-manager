@@ -20,6 +20,8 @@ These paths and operation names are design choices for the Plugin Manager checko
 
 The fields below describe v1 payloads proposed for validation by the effective SSSS registry and owning operation layer. They are not live schema IDs. The implementation must choose registered primitives and a validated owner extension where needed. Reject an unsupported major version, unknown authority, missing required references and cross-scope inputs before a write.
 
+The pilot's recovered Lesson Fix receipt establishes task ID, accepted enqueue, owner workspace and observed pending state. Preserve that distinction in the shared receipt schema by recording the source session and observation time separately from the current owner lookup, and by requiring a distinct owner result for command registration.
+
 | Contract | Required content |
 | --- | --- |
 | Run request | `schemaVersion`, stage, authenticated actor, plugin ID and effective plugin revision, workspace/brain identity, node ID, trigger identity, scheduled slot with time zone or manual request ID, policy revision, and optional pinned input batch reference. An all-eligible run takes one stable inventory snapshot and gives each plugin its own receipt. |
