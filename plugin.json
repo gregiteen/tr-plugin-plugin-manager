@@ -28,7 +28,16 @@
       "pattern": "plugin-manager\\s+(list|info|refresh|create|install|update|vendor|audit-skills|dependency-audit|dependency-migrate|dependency-finalize)",
       "use": "total-recall plugin-manager <subcommand>"
     },
-    "owned_commands": []
+    "owned_commands": [
+      {
+        "pattern": "npm\\s+view\\b|npm\\s+info\\b|npm\\s+show\\b",
+        "use": "total-recall plugin-manager info <plugin-id>"
+      },
+      {
+        "pattern": "npm\\s+publish\\b",
+        "use": "total-recall release publish <package> --apply"
+      }
+    ]
   },
   "use_cases": [
     "software-development"
@@ -36,6 +45,7 @@
   "cli": {
     "command": "plugin-manager",
     "handler": "./cli.mjs",
+    "answers_help": true,
     "subcommands": [
       { "name": "status", "description": "Show implemented Plugin Manager subcommands", "effect": "read", "output": "json" },
       { "name": "list", "description": "List installed plugins with source and sharing state", "effect": "read", "output": "text" },
