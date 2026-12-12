@@ -66,6 +66,8 @@ List any raw shell command this plugin replaces in `gate.owned_commands`. This o
 
 ## Authoring generative UI
 
+**Mandatory release SOP:** The native Home is the primary product. Follow the Home design and functionality acceptance gate in [the canonical Plugin Manager skill](skills/plugin-manager/SKILL.md#mandatory-home-design-and-functionality-sop). A manifest or passing CLI tests alone never establishes Home readiness.
+
 Keep a bespoke `DESIGN.md` at the plugin root. Describe the palette, typography, layout, interaction and accessibility. Work with the user on the design and assets. Package this file and the authored blocks with the plugin.
 
 Author one SSSS Markdown document per reusable block at `ui/chunks/<id>.md`. Use `type: ui-chunk:chunk`, the manifest ID as `plugin`, the filename stem as `id`, a `title`, `description`, ISO `timestamp`, meaningful `intents` and supported `surfaces` from `page`, `left`, `right` and `bottom`. Use raw HTML for the body.

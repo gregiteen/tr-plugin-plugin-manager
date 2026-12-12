@@ -83,3 +83,8 @@
 2026-12-12 — Audit: missing AI Safety origin; Core --github is opt-in and omitted from installed help; GitHub CLI session absent. No live repository creation in this test scope.
 
 2026-12-12 — Plugin Manager 12 tests passed, one unrelated real dependency fixture skipped; Core creation suite 15/15 passed with isolated GitHub CLI (no live repository created). Existing Core fixture provisioning emitted missing Code Quality module warnings; no new production acceptance claimed. Skill Manager applied canonical source revision ce84f343f29f4f2a0df526cd75ed2f27fcf06e881228ea2324790f2475cc0b75. Auth-backed Git read works but GitHub CLI identity is unavailable; live creation and release remain open. Unrelated pending checkout changes preserved.
+
+
+### Native Home acceptance policy
+
+Canonical Skill Manager update receipt `a63ef4a128f24ba6b68eea92ece2117f`, revision `c57ac6abf9762b0d776d764c056d96d588819c146a706c9f2696e7a3ea7a01aa`. Mandatory owner-authored Home quality, responsive browser verification, real workflow coverage, and security are now SOP. Automated enforcement and portfolio-wide audit are separate open work; do not infer compliance from manifest validation.
