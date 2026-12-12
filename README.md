@@ -22,6 +22,10 @@ Run `total-recall plugin-manager available --json` to list bundled plugin candid
 
 The installed Plugin Manager delegates common operations to Total Recall core. `available` covers bundled sources. Search and mesh or Store operations can contact other services. Installation, updates, publishing and sharing are separate state-changing actions.
 
+### Initialize a plugin repository
+
+Use `total-recall plugin-manager create ID --with-cli` to scaffold an owner repository and request private GitHub provisioning through the existing Core creator. An authenticated GitHub CLI session is required; no guessed owner or automatic code upload is permitted. Use `--local-only` for an explicit offline scaffold, or `--public` only when public visibility is intended. Existing checkouts are not overwritten. GitHub creation is distinct from reviewed Git push, Store publication and deployment. If the Auth/Git owner cannot provide an authenticated GitHub CLI session, provisioning stops before local creation rather than silently creating an orphan.
+
 ### Shared host dependencies
 
 Run `total-recall plugin-manager dependency-audit --json` to see each installed plugin's owner checkout, exact pin, installed version and package realpath. Version groups report distinct physical targets and checkouts that share a target.

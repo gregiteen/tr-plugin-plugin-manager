@@ -105,3 +105,7 @@ The shared Maps and Translator pilot target no longer exists in the Mini's pnpm 
 The current installed CLI resolves 42 owner checkouts from 44 plugin entries. At 3.52.19 it reports 33 physical targets, none in the global virtual store. Maps and Translator each resolve a current direct npm copy. The pnpm import documentation confirms that import can change resolutions, so the existing parity check still gates installation. [pnpm import](https://pnpm.io/cli/import)
 
 An isolated pnpm 12.4.1 migration registered the same-parent staging directory in the store's `projects` registry. After the exchange, that registration points to the old npm tree. pnpm's prune traversal uses those project links, so the active owner needs its own registration before the stage registration is removed. [pnpm 12.4.1 project registry](https://github.com/pnpm/pnpm/blob/v12.4.1/pnpm/crates/store-dir/src/project_registry.rs)
+
+
+## PM-REPO-01 repository initialization
+AI Safety Lab had no origin. Core already supports --github but Plugin Manager did not enable it. GitHub CLI session is absent even though Total Recall Git/Auth works; no implicit credential export or public repository is authorized. Core placeholder OWNER must be removed at its source.

@@ -23,3 +23,7 @@
 Update the Plugin Manager skill through the installed Skill Manager export, preview and apply sequence. Verify the new revision, the stored source and the matching plugin declaration.
 
 Exercise first provisioning with an empty global virtual store and use the resulting realpath for a compatible second owner. Check competing provisioning, wrong graphs, failed staging, rollback identity checks and safe finalization in disposable CLI fixtures. Use `npm test` on the Mini while the machine-wide quality gate is held. Checkpoint the verified owner source locally and leave rollout to a separate maintenance window.
+
+
+## PM-REPO-01
+1. Test private-default, explicit local-only, conflicting flags and help behavior. 2. Fix Core placeholder and authenticated identity handling; test offline without network. 3. Verify installed owner and record any Auth-to-GitHub CLI handoff/release blocker.

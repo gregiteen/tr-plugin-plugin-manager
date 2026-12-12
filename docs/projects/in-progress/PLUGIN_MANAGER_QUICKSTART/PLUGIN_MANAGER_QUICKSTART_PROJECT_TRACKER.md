@@ -73,3 +73,13 @@
 - 2026-12-03T03:54Z — The first fixture attempt stopped at an uncached npm tarball in offline mode. Retried with cache preference for the fixture's npm installs and passed all nine tests. The actual pnpm stage was registered under its temporary path. Added final owner registration during the exchange so the migration survives store pruning.
 - 2026-12-03T03:57Z — `TR_DEPENDENCY_FIXTURE_ROOT=/Users/gregoryiteen/github npm test` exited 0 with nine passing and zero skipped on the Mac mini. With real Maps and Translator manifests and npm locks, the installed CLI rejected a held version lock, provisioned the Maps 3.52.19 graph in an empty isolated store, retained the original tree inode and npm lock, and kept the target through `pnpm store prune`. Translator first provisioning was refused and `--shared-host` migrated it to the same realpath. A repeated apply returned `already-shared`. Finalization refused a copied receipt, another owner's rollback, an alternate host realpath, and a changed active lock. It then removed only the recorded Maps archive and left the active target and Translator archive accessible. The focused fixture used the actual pnpm install, exchange and ESM, SQLite, bcrypt and CLI probes. All fixture state was disposable.
 - 2026-12-03T03:57Z — Owner SSSS engine conformance, plugin compliance, the five-file audit checker, installed CLI registration and `git diff --check` passed. Used the owner `npm test` directly while the Main Core release gate owned the machine-wide quality slot. Live dependencies were outside the apply scope.
+
+
+## PM-REPO-01
+- [x] Default Plugin Manager creation to private GitHub repository; explicit local-only and public flags.
+- [x] Verify Core repository identity/origin handling in isolated fixtures; installed Core release pending.
+- [ ] Verify Auth-backed live provisioning and publish owner releases.
+
+2026-12-12 — Audit: missing AI Safety origin; Core --github is opt-in and omitted from installed help; GitHub CLI session absent. No live repository creation in this test scope.
+
+2026-12-12 — Plugin Manager 12 tests passed, one unrelated real dependency fixture skipped; Core creation suite 15/15 passed with isolated GitHub CLI (no live repository created). Existing Core fixture provisioning emitted missing Code Quality module warnings; no new production acceptance claimed. Skill Manager applied canonical source revision ce84f343f29f4f2a0df526cd75ed2f27fcf06e881228ea2324790f2475cc0b75. Auth-backed Git read works but GitHub CLI identity is unavailable; live creation and release remain open. Unrelated pending checkout changes preserved.

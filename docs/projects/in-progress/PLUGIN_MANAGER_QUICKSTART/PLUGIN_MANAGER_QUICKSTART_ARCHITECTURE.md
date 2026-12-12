@@ -31,3 +31,7 @@ Skill Manager owns the canonical skill update and revision receipt. Plugin Manag
 `--provision-first` takes the existing checkout and version locks before checking for an active shared target. Discover the candidate realpath only after lock import, parity validation and frozen installation. Recheck the active inventory and probe the staged and exchanged projections. Record the canonical stage and original tree identity, approved shared realpath and verified pnpm lock in a receipt after the active probe passes. `dependency-finalize` requires that receipt for the selected owner and confirms its live layout, graph and runtime under the same locks before removing the recorded archive.
 
 Verify the stage's pnpm store registration and register the final checkout path during the transaction. Remove the stage entry after the active runtime probe. An automatic restore removes any owner registration created by that transaction. Finalization checks that the live checkout is still registered for store pruning.
+
+
+## PM-REPO-01
+Plugin Manager normalizes creation intent and delegates to Core. Core owns local scaffold, Git initialization and GitHub creation; authenticated account and remote identity must be verified, and no placeholder origin is valid. Existing Git/Auth ownership remains unchanged.

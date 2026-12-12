@@ -10,10 +10,11 @@ import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { liveDependencyInventory } from "./dependency-inventory.mjs";
 import { finalizeDependency, migrateDependency } from "./dependency-migration.mjs";
+import { creationArgs } from "./repository-init.mjs";
 
 const DELEGATED = [
   "list", "library", "chunks", "refresh", "info", "available", "peers",
-  "search", "update", "create", "install", "remove", "share", "unshare",
+  "search", "update", "install", "remove", "share", "unshare",
   "publish", "monetize", "license", "on", "off", "on-use",
   "vendor", "bricks", "copies", "replacements"
 ];
@@ -136,7 +137,28 @@ async function changeDependencies(args, finalize = false) {
   }
 }
 
+function createManagedPlugin(args) {
+  try {
+    if (args.includes('--help') || args.includes('-h') || !args.length) {
+      console.log('Plugin Manager create defaults to a private GitHub repository. Use --local-only for offline scaffolding, or --public for an intentionally public repository.');
+      return delegateToCorePlugin('create', ['--help']);
+    }
+    const forwarded = creationArgs(args);
+    if (forwarded.includes('--github')) {
+      // Require the existing GitHub CLI session; never guess an account or transfer secrets.
+      try {
+        const owner = execFileSync('gh', ['api', 'user', '--jq', '.login'], {encoding:'utf8', stdio:['ignore','pipe','ignore'], timeout:15000}).trim();
+        if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(owner)) throw new Error('Invalid GitHub account');
+      } catch {
+        throw new Error('GitHub CLI identity unavailable. Provision an authenticated GitHub CLI session through the Auth/Git owner, or explicitly choose --local-only. No scaffold was created.');
+      }
+    }
+    return delegateToCorePlugin('create', forwarded);
+  } catch (error) { return dependencyFailure(args, error); }
+}
+
 const IMPLEMENTED = {
+  create: createManagedPlugin,
   "audit-skills": auditSkills,
   "dependency-audit": auditDependencies,
   "dependency-migrate": changeDependencies,

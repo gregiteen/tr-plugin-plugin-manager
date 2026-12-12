@@ -27,3 +27,7 @@ A new operator can tell what Plugin Manager does, run `total-recall plugin-manag
 Plugin Manager must direct skill source changes through Skill Manager and record the governing requirement and verified revision in the owning project.
 
 Allow a selected migration to seed the first verified shared target for an exact Total Recall version. Require the same lock and native runtime verification. Refuse first provisioning while a shared target for that version is active and keep the existing explicit target workflow available. Keep the prior tree recoverable and allow explicit finalization only for a recorded rollback whose owner still resolves the exact verified target.
+
+
+## PM-REPO-01
+Plugin Manager create defaults to private GitHub provisioning, with explicit --local-only for offline scaffolds and --public for intentional public repositories. Fail before provisioning when GitHub identity cannot be verified. Reuse Core scaffold and its existing GitHub adapter; never publish code implicitly.

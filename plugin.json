@@ -57,7 +57,7 @@
       { "name": "peers", "description": "List plugins shared by mesh peers", "effect": "read", "output": "text" },
       { "name": "search", "description": "Search bundled and peer plugins", "effect": "read", "output": "json" },
       { "name": "update", "description": "Reinstall plugins whose source moved ahead", "effect": "write", "output": "json" },
-      { "name": "create", "description": "Scaffold a new Total Recall plugin (with SKILL.md by default)", "effect": "write", "output": "text" },
+      { "name": "create", "description": "Scaffold a plugin with a private GitHub repository by default; use --local-only for offline or --public for explicit public creation", "effect": "write", "output": "text" },
       { "name": "install", "description": "Install a plugin from bundled id, path, git URL, HTTPS share link, or peer", "effect": "write", "output": "text" },
       { "name": "remove", "description": "Uninstall a plugin from the shared folder", "effect": "write", "output": "text" },
       { "name": "on", "description": "Enable a plugin for this repo or --all-repos", "effect": "write", "output": "text" },
