@@ -11,6 +11,7 @@ import { parseArgs } from "node:util";
 import { liveDependencyInventory } from "./dependency-inventory.mjs";
 import { finalizeDependency, migrateDependency } from "./dependency-migration.mjs";
 import { creationArgs } from "./repository-init.mjs";
+import { auditLifecycleCheckout, formatLifecycleReport } from "./lifecycle-audit.mjs";
 
 const DELEGATED = [
   "list", "library", "chunks", "refresh", "info", "available", "peers",
@@ -157,9 +158,42 @@ function createManagedPlugin(args) {
   } catch (error) { return dependencyFailure(args, error); }
 }
 
+function auditLifecycle(args) {
+  try {
+    const { values } = parseArgs({
+      args,
+      options: {
+        ...DEPENDENCY_OPTIONS,
+        path: { type: "string" },
+        plugin: { type: "string" },
+      },
+    });
+    if (values.help) {
+      return console.log("Usage: total-recall plugin-manager audit-lifecycle [--path PATH | --plugin ID] [--json]");
+    }
+    if (values.path !== undefined && !values.path.trim()) {
+      throw new Error("--path must be a non-empty path");
+    }
+    if (values.plugin !== undefined && !values.plugin.trim()) {
+      throw new Error("--plugin must be a non-empty plugin ID");
+    }
+    const report = auditLifecycleCheckout({
+      pathArg: values.path,
+      pluginId: values.plugin,
+    });
+    if (!report.ok && process.env.TR_PLUGIN_COMMAND_MODE !== "composable") {
+      process.exitCode = 1;
+    }
+    return dependencyResult(values, report, formatLifecycleReport(report));
+  } catch (error) {
+    return dependencyFailure(args, error);
+  }
+}
+
 const IMPLEMENTED = {
   create: createManagedPlugin,
   "audit-skills": auditSkills,
+  "audit-lifecycle": auditLifecycle,
   "dependency-audit": auditDependencies,
   "dependency-migrate": changeDependencies,
   "dependency-finalize": (args) => changeDependencies(args, true),

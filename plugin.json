@@ -22,10 +22,11 @@
       "Manage Total Recall plugins",
       "Create, install, update, refresh, vendor, or inspect plugins",
       "Audit plugin SKILL.md and manifest.skills coverage",
+      "Audit a plugin checkout against the end-to-end plugin lifecycle checklist",
       "Audit and migrate plugin owner dependencies to the machine's shared store"
     ],
     "router": {
-      "pattern": "plugin-manager\\s+(list|info|refresh|create|install|update|vendor|audit-skills|dependency-audit|dependency-migrate|dependency-finalize)",
+      "pattern": "plugin-manager\\s+(list|info|refresh|create|install|update|vendor|audit-skills|audit-lifecycle|dependency-audit|dependency-migrate|dependency-finalize)",
       "use": "total-recall plugin-manager <subcommand>"
     },
     "owned_commands": [
@@ -70,6 +71,17 @@
       { "name": "license", "description": "Check, activate, or checkout a plugin license", "effect": "write", "output": "json" },
       { "name": "vendor", "description": "Vendor a plugin into a project as a brick", "effect": "write", "output": "text" },
       { "name": "audit-skills", "description": "Verify every installed plugin ships SKILL.md and manifest.skills", "effect": "read", "output": "json" },
+      {
+        "name": "audit-lifecycle",
+        "description": "Audit a plugin checkout against the complete end-to-end plugin lifecycle checklist",
+        "effect": "read",
+        "output": "json",
+        "args": [
+          { "name": "path", "flag": "--path", "type": "string", "label": "Plugin checkout path" },
+          { "name": "plugin", "flag": "--plugin", "type": "string", "label": "Installed plugin ID" },
+          { "name": "json", "flag": "--json", "type": "boolean", "label": "Machine-readable JSON output" }
+        ]
+      },
       { "name": "dependency-audit", "description": "Inspect source checkout host versions and physical dependency targets", "effect": "read", "output": "json", "timeout_ms": 95000 },
       {
         "name": "dependency-migrate",
