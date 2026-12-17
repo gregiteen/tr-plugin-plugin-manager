@@ -1,5 +1,9 @@
 # PLUGIN_MANAGER_QUICKSTART — PRD
 
+## PM-INSTALL-TIMEOUT-02
+
+Install and update must allow bounded multi-stage dependency hydration and post-install inventory refresh; keep the quick-operation default for unrelated reads. Timeouts are failures, not success receipts.
+
 ## Cross-owner AI control integration — 2026-12-17 (IC-v2)
 
 **Proposed interfaces:** IC-03/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).

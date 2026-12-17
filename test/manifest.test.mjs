@@ -30,5 +30,10 @@ test('create declares its multi-stage provisioning deadline instead of inheritin
   const create = manifest.cli.subcommands.find(command => command.name === 'create');
   assert.equal(create.effect, 'write');
   assert.equal(create.timeout_ms, 600000);
+  for (const name of ['install', 'update']) {
+    const operation = manifest.cli.subcommands.find(command => command.name === name);
+    assert.equal(operation.effect, 'write');
+    assert.equal(operation.timeout_ms, 600000, `${name} must cover dependency hydration and inventory rebuild`);
+  }
   assert.equal(manifest.cli.subcommands.find(command => command.name === 'list').timeout_ms, undefined);
 });

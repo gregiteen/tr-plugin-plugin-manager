@@ -1,5 +1,9 @@
 # PLUGIN_MANAGER_QUICKSTART — Audit
 
+## PM-INSTALL-TIMEOUT-02
+
+Both cloud and MacBook 0.1.2 installs returned runner timeout after 30000 ms despite independent exact commit/hash verification and live status. The install/update manifest entries omit timeout_ms; Core runner uses the quick-operation default.
+
 ## Cross-owner AI control integration — 2026-12-17 (IC-v2)
 
 **Proposed interfaces:** IC-03/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).

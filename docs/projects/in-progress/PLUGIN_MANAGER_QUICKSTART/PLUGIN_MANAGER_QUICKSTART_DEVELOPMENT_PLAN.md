@@ -1,5 +1,9 @@
 # PLUGIN_MANAGER_QUICKSTART — Development Plan
 
+## PM-INSTALL-TIMEOUT-02
+
+Extend manifest regression to install and update. Qualify version 0.1.3 and verify actual remote install exits and exact source/hash independently.
+
 ## Cross-owner AI control integration — 2026-12-17 (IC-v2)
 
 **Proposed interfaces:** IC-03/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
