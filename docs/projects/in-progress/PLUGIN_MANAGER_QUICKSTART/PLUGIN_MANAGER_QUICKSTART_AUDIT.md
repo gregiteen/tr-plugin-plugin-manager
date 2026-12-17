@@ -1,5 +1,9 @@
 # PLUGIN_MANAGER_QUICKSTART — Audit
 
+## PM-CQ-LIFECYCLE-01
+
+Lifecycle audit checks that quality gates are configured, not that an exact committed release passed. Keep scaffold readiness distinct from release qualification.
+
 ## PM-INSTALL-TIMEOUT-02
 
 Both cloud and MacBook 0.1.2 installs returned runner timeout after 30000 ms despite independent exact commit/hash verification and live status. The install/update manifest entries omit timeout_ms; Core runner uses the quick-operation default.
@@ -156,3 +160,7 @@ MediaMix exposed a false negative: Project Manager reads all five unprefixed fil
 
 ### 2026-12-17 — Manifest Home audit
 Home audit hardcoded ui/home.js and rejected the valid manifest-declared Code Quality ui/home.mjs. Live regression isolated the false negative. Keep actual module confinement and missing-file rejection.
+
+
+## 2026-12-17 — External dependency-store placement
+Live dependency audit failed at a 30-second child CLI timeout. Source also resolved pnpm's ambient store and rejected a separate-volume global store. Mini workspace measured 62,079,912 KiB; registered cleanup found zero remaining checkout candidates. Existing shared external store has 3.3 TiB available.

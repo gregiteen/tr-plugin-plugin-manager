@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
-import { dependencyInventory, HOST } from "../dependency-inventory.mjs";
+import { dependencyInventory, globalVirtualStore, nativeOwnerInventory, HOST } from "../dependency-inventory.mjs";
 import { npmLockConfiguration, projectLockDocument, verifyImportedLock, workspaceOverrides } from "../dependency-lock.mjs";
 import { migrateDependency } from "../dependency-migration.mjs";
 
@@ -82,6 +82,40 @@ test("inventory separates shared realpaths from copies, version drift and missin
   const group = report.groups.find(({ version }) => version === hostVersion);
   assert.equal(group.duplicated, true);
   assert.deepEqual(group.targets.find(({ realpath }) => realpath === shared), { realpath: shared, shared: true, checkouts: roots.slice(0, 2) });
+});
+
+test("configured external pnpm store is explicitly selected; mismatched stores fail closed", t => {
+  const {temp} = fixtures(t);
+  const configured = path.join(temp,"external");
+  fs.mkdirSync(configured);
+  const versioned = path.join(configured,"v11");
+  const read = args => {
+    assert.deepEqual(args,["update","--dependency-storage","--json"]);
+    return {configured:true,pnpm:configured};
+  };
+  const execute = (program,args) => {
+    assert.equal(program,"pnpm");
+    assert.deepEqual(args,["--store-dir",configured,"store","path"]);
+    return versioned+"\n";
+  };
+  assert.equal(globalVirtualStore(temp,{read,execute}),path.join(versioned,"links"));
+  assert.throws(()=>globalVirtualStore(temp,{read,execute:()=>"/unapproved/v11"}),/outside configured/);
+  assert.throws(()=>globalVirtualStore(temp,{read:()=>({configured:true,pnpm:"relative"}),execute}),/Invalid configured/);
+});
+
+test("native inventory uses host provenance and skips expensive hashes and brain counts", t => {
+  const {temp} = fixtures(t);
+  const root = path.join(temp,"host");
+  writeJson(path.join(root,"package.json"),{name:HOST,version:hostVersion,type:"module"});
+  const core=path.join(root,"src","core");
+  fs.mkdirSync(core,{recursive:true});
+  fs.writeFileSync(path.join(core,"plugin-store.mjs"),'export function listInstalledPlugins(cwd, options) { if (options.includeCurrentHash !== false) throw Error("hash requested"); return [{id:"fixture",dir:cwd}]; }');
+  fs.writeFileSync(path.join(core,"brain-registry.mjs"),'export function readRegisteredProjects() { return [{path:'+JSON.stringify(temp)+'}]; }');
+  const result=nativeOwnerInventory(root);
+  assert.equal(result.installed[0].id,"fixture");
+  assert.equal(result.projects[0].kind,"project");
+  assert.equal(result.projects[0].exists,true);
+  assert.throws(()=>nativeOwnerInventory("relative"),/Verified Total Recall/);
 });
 
 function locks() {
@@ -168,7 +202,7 @@ test("first provision, compatible migration and scoped finalization through Tota
   const agent = path.join(temp, "agent");
   const plugins = path.join(agent, "skills", "total-recall", "plugins");
   const store = path.join(temp, "isolated-store");
-  const env = { ...process.env, AGENT_DIR: agent, TR_RUNTIME_PLUGINS_DIR: plugins, pnpm_config_store_dir: store };
+  const env = { ...process.env, AGENT_DIR: agent, TR_RUNTIME_PLUGINS_DIR: plugins, XDG_CONFIG_HOME: path.join(temp, "config"), pnpm_config_store_dir: store };
   fs.mkdirSync(plugins, { recursive: true });
   fs.symlinkSync(fileURLToPath(new URL("..", import.meta.url)), path.join(plugins, "plugin-manager"));
 

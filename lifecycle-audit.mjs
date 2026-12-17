@@ -469,6 +469,21 @@ function checkQualityGates(checkoutReal, probe) {
   };
 }
 
+function checkReleaseEvidence(checkoutReal, probe, id, gateIds) {
+  if (!/^cq-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id || ""))
+    return {ok:false, receipt:null, issues:["Invalid named Cloudroom release receipt"]};
+  const receipt=probe(["code-quality","report","--release-receipt",id,"--json"],checkoutReal);
+  const covered=Array.isArray(receipt?.expectedChecks) && gateIds.length>0 &&
+    receipt.expectedChecks.length===gateIds.length && new Set(receipt.expectedChecks).size===gateIds.length &&
+    gateIds.every(g=>receipt.expectedChecks.includes(g));
+  const ok=receipt?.schema===1 && receipt.ok===true && receipt.recorded===true &&
+    receipt.releaseQualified===true && receipt.provenance==="local-cloudroom-receipt" &&
+    receipt.receiptId===id && /^[a-f0-9]{40}$/.test(receipt.revision||"") &&
+    /^[a-f0-9]{40}$/.test(receipt.tree||"") && /^[a-f0-9]{64}$/.test(receipt.receiptSha256||"") &&
+    /^[a-f0-9]{64}$/.test(receipt.configDigest||"") && covered;
+  return {ok,receipt:ok?receipt:null,issues:ok?[]:["Code Quality did not verify exact recorded release evidence"]};
+}
+
 function checkProjectDocs(checkoutReal) {
   const issues = [];
   const docsProjectsDir = path.join(checkoutReal, "docs", "projects");
@@ -739,6 +754,7 @@ export function auditLifecycleCheckout({
   installedPlugins,
   registeredBrains,
   expectedVersions,
+  releaseReceipt,
   gitRunner = defaultGitRunner,
   probe = defaultTotalRecallJson,
 } = {}) {
@@ -784,6 +800,9 @@ export function auditLifecycleCheckout({
     gitStatus: checkGitStatus(checkout, gitRunner, gitRoot),
   };
 
+  if (releaseReceipt !== undefined)
+    checks.releaseEvidence=checkReleaseEvidence(checkout,probe,releaseReceipt,checks.qualityGates.gateIds);
+
   const failedChecks = Object.entries(checks)
     .filter(([, result]) => !result.ok)
     .map(([name]) => name);
@@ -792,6 +811,7 @@ export function auditLifecycleCheckout({
     ok: failedChecks.length === 0,
     pluginId: manifest?.id ?? pluginId ?? path.basename(checkout),
     checkout,
+    releaseEvidenceVerified: checks.releaseEvidence?.ok === true,
     checks,
     failedChecks,
   };

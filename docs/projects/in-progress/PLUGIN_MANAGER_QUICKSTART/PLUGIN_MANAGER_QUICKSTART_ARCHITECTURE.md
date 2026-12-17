@@ -1,5 +1,9 @@
 # PLUGIN_MANAGER_QUICKSTART — Architecture
 
+## PM-CQ-LIFECYCLE-01
+
+Delegate to Code Quality report --release-receipt ID --json in the resolved checkout. Return a separate releaseEvidence check and releaseEvidenceVerified field; normal scaffold audits remain backward compatible.
+
 ## PM-INSTALL-TIMEOUT-02
 
 Use the existing per-operation manifest deadline (600000 ms) for install/update. Preserve the Core installer, process supervision, verified identity and rollback semantics.
@@ -79,3 +83,7 @@ Align lifecycle document selection with Project Manager's case-insensitive regul
 
 ### 2026-12-17 — Manifest Home audit
 checkHomeUi resolves the manifest panel module via existing confined-file checks and records homeModule and hasHomeModule; hasHomeJs remains a compatibility field, not an acceptance requirement.
+
+
+## 2026-12-17 — External dependency-store placement
+globalVirtualStore resolves the canonical Core storage policy and explicit pnpm --store-dir. Both staged and live dependency projection directories remain on the checkout filesystem for atomic exchange; package contents and global virtual-store links are on the configured store. Preserve before/after runtime verification and registration. Audit child timeout now 120s and enclosing manifest 300s.

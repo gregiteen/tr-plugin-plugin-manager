@@ -1,5 +1,9 @@
 # PLUGIN_MANAGER_QUICKSTART — Development Plan
 
+## PM-CQ-LIFECYCLE-01
+
+Expose --release-receipt on audit-lifecycle and manifest, test valid and rejected owner responses, verify installed CLI. Mandatory publish enforcement belongs to the Core release gate and remains separate.
+
 ## PM-INSTALL-TIMEOUT-02
 
 Extend manifest regression to install and update. Qualify version 0.1.3 and verify actual remote install exits and exact source/hash independently.
@@ -71,3 +75,7 @@ Patch only document selection and add regression for plain five-doc sets, normal
 
 ### 2026-12-17 — Manifest Home audit
 Manifest Home audit regression added: valid .mjs accepted; missing and outside-checkout symlink rejected. Focused lifecycle tests 15/15; actual Code Quality Home audit passed. Retain other owner work and qualify full release separately.
+
+
+## 2026-12-17 — External dependency-store placement
+7 focused dependency tests passed, one real owner integration fixture skipped; plugin contract passed. Qualify cross-volume projection and complete real inventory before invoking any migration on production checkout. Do not assert quiescence from absent process evidence alone. Record rollback and finalization separately.

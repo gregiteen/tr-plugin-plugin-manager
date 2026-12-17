@@ -2,6 +2,8 @@
 name: plugin-manager
 description: Autonomous plugin lifecycle manager for Total Recall plugins (create, install, update, refresh, info, library, vendor, audit-skills, and audit-lifecycle).
 repo_scoped: false
+metadata:
+  version: "0.1.4"
 ---
 
 # Plugin Manager (`total-recall plugin-manager` / `total-recall plugin`)
@@ -28,7 +30,7 @@ Plugin Manager owns and enforces the complete end-to-end plugin lifecycle. Every
 9. **(i) Publish to the Total Recall Plugin Store and share**: Publish to the Total Recall Plugin Store via `total-recall plugin-manager publish <id>` (never publish plugins to public npm) and share via `total-recall plugin-manager share <id>`.
 10. **(j) Mesh fleet deployment and live verification**: Deploy across the Mesh fleet and verify live execution, native Home rendering, and operations on target nodes before archiving the owning project.
 
-Run `total-recall plugin-manager audit-lifecycle --path <checkout> --json` (or `--plugin <id> --json`) to verify checkout readiness against these lifecycle gates.
+Run `total-recall plugin-manager audit-lifecycle --path <checkout> --json` (or `--plugin <id> --json`) to verify checkout readiness against these lifecycle gates. Add `--release-receipt <cq-uuid>` to require Code Quality's recorded exact committed Cloudroom release evidence. A normal scaffold audit has `releaseEvidenceVerified:false`; configured gates alone never prove release qualification. A named receipt audit starts no gates and does not prove publication or deployment.
 
 ## Mandatory Home design and functionality SOP
 

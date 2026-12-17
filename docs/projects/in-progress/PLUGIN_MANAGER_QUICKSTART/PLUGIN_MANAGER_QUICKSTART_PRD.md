@@ -1,5 +1,9 @@
 # PLUGIN_MANAGER_QUICKSTART — PRD
 
+## PM-CQ-LIFECYCLE-01
+
+Allow explicit named release evidence audit. Require Code Quality recorded exact committed receipt with complete gate coverage; missing, stale or failed evidence must fail that check. Do not infer deployment or publication.
+
 ## PM-INSTALL-TIMEOUT-02
 
 Install and update must allow bounded multi-stage dependency hydration and post-install inventory refresh; keep the quick-operation default for unrelated reads. Timeouts are failures, not success receipts.
@@ -75,3 +79,7 @@ Accept Project Manager's existing canonical filename variants without requiring 
 
 ### 2026-12-17 — Manifest Home audit
 The lifecycle audit resolves the native Home from manifest ui.home and its declared panel module, supporting relative .js and .mjs files. Missing or escaping modules fail closed. Filename-specific presence is informational only.
+
+
+## 2026-12-17 — External dependency-store placement
+Dependency migration must honor Core's verified dependency-storage policy, not ambient package-manager configuration. Reject a pnpm store outside the configured root. Keep exact lock graph/native runtime verification, quiescence checks and rollback. Separate-volume source and store support must be proven with an actual fixture before fleet migration.

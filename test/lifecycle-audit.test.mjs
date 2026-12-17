@@ -655,3 +655,35 @@ test("Home audit accepts manifest-declared .mjs and rejects missing or escaping 
   assert.equal(audit().ok, false);
   assert.ok(audit().issues.some(m => m.includes("escapes checkout")));
 });
+
+test("lifecycle audit distinguishes configured gates from exact recorded release evidence",t=>{
+  const dir=makeFixture(t);initGitRepo(dir);
+  const id="cq-11111111-2222-3333-4444-555555555555";
+  const binding={schema:1,ok:true,recorded:true,releaseQualified:true,provenance:"local-cloudroom-receipt",
+    receiptId:id,revision:"a".repeat(40),tree:"b".repeat(40),receiptSha256:"c".repeat(64),
+    configDigest:"d".repeat(64),expectedChecks:["test"]};
+  const calls=[];
+  const audit=(payload,releaseReceipt=id)=>auditLifecycleCheckout({
+    pathArg:dir,expectedVersions:EXPECTED,registeredBrains:[{kind:"project",path:dir,exists:true}],
+    releaseReceipt,probe:(args,cwd)=>{
+      assert.equal(cwd,dir);calls.push(args);
+      if(args[0]==="ssss")return {ok:true,skill:{ok:true},scaffold:{ok:true}};
+      if(args[1]==="gate")return {ok:true,items:[{id:"test"}]};
+      assert.deepEqual(args,["code-quality","report","--release-receipt",id,"--json"]);
+      return payload;
+    }
+  });
+  const good=audit(binding);
+  assert.equal(good.ok,true);assert.equal(good.releaseEvidenceVerified,true);
+  assert.deepEqual(good.checks.releaseEvidence.receipt,binding);
+  for(const payload of [null,{...binding,recorded:false},{...binding,releaseQualified:false},
+    {...binding,receiptId:"wrong"},{...binding,expectedChecks:[]},{...binding,expectedChecks:["other"]}]){
+    const result=audit(payload);
+    assert.equal(result.ok,false);assert.equal(result.releaseEvidenceVerified,false);
+    assert.ok(result.failedChecks.includes("releaseEvidence"));
+  }
+  assert.equal(audit(binding,"../invalid").ok,false);
+  const ordinary=auditLifecycleCheckout({pathArg:dir,expectedVersions:EXPECTED,
+    registeredBrains:[{kind:"project",path:dir,exists:true}]});
+  assert.equal(ordinary.ok,true);assert.equal(ordinary.releaseEvidenceVerified,false);
+});
