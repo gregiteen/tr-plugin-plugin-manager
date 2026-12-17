@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   SSSS_CLI,
-  auditLifecycleCheckout,
+  auditLifecycleCheckout as auditWithOwnerProbes,
   compareSemver,
   formatLifecycleReport,
   isValidPluginId,
@@ -23,6 +23,15 @@ const EXPECTED = {
   [SSSS_CLI]: "0.14.8",
   "total-recall-brain": "3.52.22",
 };
+
+function auditLifecycleCheckout(options) {
+  return auditWithOwnerProbes({
+    probe: args => args[0] === "ssss"
+      ? { ok: true, skill: { ok: true }, scaffold: { ok: true } }
+      : { ok: true, items: [{ id: "test" }] },
+    ...options,
+  });
+}
 
 function writeProjectDocs(dir, {
   state = "in-progress",
@@ -85,6 +94,7 @@ function makeFixture(t, overrides = {}) {
   if (overrides.brainDir !== false) {
     fs.mkdirSync(path.join(dir, ".agent", "skills", "total-recall", "memory-vault"), { recursive: true });
     fs.writeFileSync(path.join(dir, ".agent", "skills", "total-recall", "SKILL.md"), "# Total Recall\n");
+    fs.mkdirSync(path.join(dir, ".agent", "skills", "ssss"), { recursive: true });
   }
 
   if (overrides.projectDocs !== false) {
@@ -301,6 +311,26 @@ test("auditLifecycleCheckout detects missing .agent/skills/total-recall, unregis
   assert.ok(failClosedReport.checks.brainAndSsss.issues.some((m) => m.includes("brain list")));
 });
 
+test("owner checks reject missing SSSS payload and missing or empty quality gates", (t) => {
+  const dir = makeFixture(t);
+  initGitRepo(dir);
+  for (const gateReport of [null, { ok: true, items: [] }, { ok: false, items: [{ id: "test" }] }]) {
+    const report = auditLifecycleCheckout({
+      pathArg: dir, expectedVersions: EXPECTED,
+      registeredBrains: [{ kind: "project", path: dir, exists: true }],
+      probe: (args, cwd) => {
+        assert.equal(cwd, dir);
+        return args[0] === "ssss"
+          ? { ok: true, skill: { ok: true }, scaffold: { ok: false } }
+          : gateReport;
+      },
+    });
+    assert.equal(report.checks.brainAndSsss.ssssVerified, false);
+    assert.equal(report.checks.qualityGates.ok, false);
+    assert.equal(report.ok, false);
+  }
+});
+
 test("auditLifecycleCheckout verifies per-repo Project Manager 5-doc sets under docs/projects/", (t) => {
   const missingDocsDir = makeFixture(t, { projectDocs: false });
   initGitRepo(missingDocsDir);
@@ -328,6 +358,29 @@ test("auditLifecycleCheckout verifies per-repo Project Manager 5-doc sets under 
   assert.deepEqual(incompleteReport.checks.projectDocs.completeProjects, []);
   assert.ok(incompleteReport.checks.projectDocs.issues.some((m) => m.includes("DEMO_PROJECT_ARCHITECTURE.md")));
   assert.ok(incompleteReport.checks.projectDocs.issues.some((m) => m.includes("Action Log")));
+});
+
+test("lifecycle docs follow Project Manager plain names, normalized prefixes and selection precedence", (t) => {
+  const dir = makeFixture(t, { projectDocs: false });
+  const folder = writeProjectDocs(dir, { project: "Media-Mix" });
+  for (const file of fs.readdirSync(folder)) {
+    fs.renameSync(path.join(folder, file), path.join(folder, file.replace("Media-Mix_", "")));
+  }
+  initGitRepo(dir);
+  const check = () => auditLifecycleCheckout({
+    pathArg: dir, expectedVersions: EXPECTED,
+    registeredBrains: [{ kind: "project", path: dir, exists: true }],
+  }).checks.projectDocs;
+  assert.equal(check().ok, true);
+  fs.renameSync(path.join(folder, "ARCHITECTURE.md"), path.join(folder, "MEDIA_MIX_ARCHITECTURE.md"));
+  fs.renameSync(path.join(folder, "DEVELOPMENT_PLAN.md"), path.join(folder, "DEV_PLAN.md"));
+  fs.renameSync(path.join(folder, "PROJECT_TRACKER.md"), path.join(folder, "TRACKER.md"));
+  assert.equal(check().ok, true);
+  fs.writeFileSync(path.join(folder, "MEDIA_MIX_PROJECT_TRACKER.md"), "");
+  assert.equal(check().ok, false);
+  fs.unlinkSync(path.join(folder, "MEDIA_MIX_PROJECT_TRACKER.md"));
+  fs.unlinkSync(path.join(folder, "MEDIA_MIX_ARCHITECTURE.md"));
+  assert.equal(check().ok, false);
 });
 
 test("auditLifecycleCheckout enforces ui/home.js, ui.home element matching, and exempts bricks", (t) => {
@@ -576,4 +629,29 @@ test("CLI audit-lifecycle subcommand is declared in plugin.json, emits JSON, and
   const emptyPluginJson = JSON.parse(emptyPluginRes.output);
   assert.equal(emptyPluginJson.ok, false);
   assert.match(emptyPluginJson.error, /--plugin must be a non-empty plugin ID/);
+});
+
+
+test("Home audit accepts manifest-declared .mjs and rejects missing or escaping modules", (t) => {
+  const dir = makeFixture(t);
+  const manifestPath = path.join(dir, "plugin.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  fs.renameSync(path.join(dir, "ui/home.js"), path.join(dir, "ui/home.mjs"));
+  manifest.ui.elements[0].module = "ui/home.mjs";
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+  initGitRepo(dir);
+  const audit = () => auditLifecycleCheckout({ pathArg: dir, expectedVersions: EXPECTED,
+    registeredBrains: [{ kind: "project", path: dir, exists: true }] }).checks.homeUi;
+  assert.equal(audit().ok, true);
+  assert.equal(audit().hasHomeJs, false);
+  assert.equal(audit().hasHomeModule, true);
+  assert.equal(audit().homeModule, "ui/home.mjs");
+  fs.unlinkSync(path.join(dir, "ui/home.mjs"));
+  assert.equal(audit().ok, false);
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "pm-home-outside-"));
+  t.after(() => fs.rmSync(outside, {recursive:true,force:true}));
+  fs.writeFileSync(path.join(outside, "home.mjs"), "export default {};");
+  fs.symlinkSync(path.join(outside, "home.mjs"), path.join(dir, "ui/home.mjs"));
+  assert.equal(audit().ok, false);
+  assert.ok(audit().issues.some(m => m.includes("escapes checkout")));
 });

@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { liveDependencyInventory } from "./dependency-inventory.mjs";
 import { finalizeDependency, migrateDependency } from "./dependency-migration.mjs";
-import { creationArgs, supportsManagedLifecycle } from "./repository-init.mjs";
+import { creationArgs, supportsManagedLifecycle, resumePrivateArgs } from "./repository-init.mjs";
 import { auditLifecycleCheckout, formatLifecycleReport } from "./lifecycle-audit.mjs";
 
 const DELEGATED = [
@@ -196,8 +196,28 @@ function auditLifecycle(args) {
   }
 }
 
+function resumePrivate(args) {
+  try {
+    const { values }=parseArgs({args,options:{...DEPENDENCY_OPTIONS,plugin:{type:'string'},apply:{type:'string'}}});
+    if(!values.plugin)throw new Error('Use resume-private --plugin ID [--apply REVISION]');
+    const report=auditLifecycleCheckout({pluginId:values.plugin});
+    const delegated=resumePrivateArgs(report,values.plugin,values.apply);
+    const help=execFileSync('total-recall',['git','provision-private','--help'],{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:15000});
+    if(!help.includes('provision-private <checkout-name>'))throw new Error('Git owner provisioning capability unavailable');
+    try{
+      const output=execFileSync('total-recall',delegated,{cwd:report.checkout,encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:120000});
+      const result=JSON.parse(output);
+      if(!result.ok)throw new Error('Git owner provisioning failed');
+      return dependencyResult(values,result,[result.action+': '+result.remote, 'Revision: '+result.revision]);
+    }catch(err){
+      let failure;try{failure=JSON.parse(err.stdout);}catch{}
+      throw new Error(failure?.error||'Git owner provisioning failed');
+    }
+  }catch(error){return dependencyFailure(args,error);}
+}
 const IMPLEMENTED = {
   create: createManagedPlugin,
+  "resume-private": resumePrivate,
   "audit-skills": auditSkills,
   "audit-lifecycle": auditLifecycle,
   "dependency-audit": auditDependencies,

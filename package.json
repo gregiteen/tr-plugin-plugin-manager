@@ -1,9 +1,17 @@
 {
   "name": "tr-plugin-plugin-manager",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
-  "files": ["*.mjs", "plugin.json", "skills/", "ui/", "README.md", "DESIGN.md", "LICENSE"],
+  "files": [
+    "*.mjs",
+    "plugin.json",
+    "skills/",
+    "ui/",
+    "README.md",
+    "DESIGN.md",
+    "LICENSE"
+  ],
   "description": "Autonomous plugin lifecycle manager: create, install, update, refresh, info, library, vendor, share, and audit Total Recall plugins and their skills.",
   "scripts": {
     "test": "node --test test/*.test.mjs",
@@ -15,7 +23,7 @@
     "@gregiteen/ssss-cli": "0.17.0"
   },
   "devDependencies": {
-    "total-recall-brain": "3.52.27"
+    "total-recall-brain": "3.52.28"
   },
   "license": "MIT"
 }

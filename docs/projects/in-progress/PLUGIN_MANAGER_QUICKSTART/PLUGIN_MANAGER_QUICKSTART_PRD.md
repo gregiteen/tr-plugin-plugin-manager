@@ -1,5 +1,12 @@
 # PLUGIN_MANAGER_QUICKSTART — PRD
 
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-03/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+Exact schema/capability/owner identity, source/build/lock/artifact and isolated install/rollback; reject mismatch/unreviewed privilege expansion.
+
+
 > **Project Prefix**: `PLUGIN_MANAGER_QUICKSTART`
 > **Kanban State**: 🏗️ In Progress
 > **Author**: Codex
@@ -31,3 +38,36 @@ Allow a selected migration to seed the first verified shared target for an exact
 
 ## PM-REPO-01
 Plugin Manager create defaults to private GitHub provisioning, with explicit --local-only for offline scaffolds and --public for intentional public repositories. Fail before provisioning when GitHub identity cannot be verified. Reuse Core scaffold and its existing GitHub adapter; never publish code implicitly.
+
+## Mandatory creator lifecycle
+Every managed create must request strict lifecycle even in local-only/no-install mode; incomplete local provisioning must not create a remote or report release readiness.
+
+
+## PM-CREATE-TIMEOUT-01
+The create operation must declare a provisioning-appropriate deadline using the existing manifest timeout contract, rather than inherit the 30-second quick-operation default. Preserve the global runner's bounded execution and explicit failure semantics. Do not publish or silently retry partial repository creation.
+
+## Packaged creator acceptance
+Managed creation must work through the real CLI runner in an empty shared brain and from the shipped Core payload, not merely owner-linked development sources.
+
+## Fresh runtime dependency acceptance
+Require fresh locked runtime dependency installation and actual native smoke tests before declaring creator distribution ready.
+
+
+Every declared Plugin Manager operation must answer --help and -h before executing, including delegates, even if a downstream Core version cannot answer operation-specific help. Help is read-only discovery and must not require credentials or installed providers.
+
+## Creator owner version and upgrade acceptance
+Creator runtime upgrades must advance coherent owner package, manifest and root lock versions so older copied defaults receive the new behavior.
+
+## Lifecycle audit owner verification
+Lifecycle audit must require a registered brain, healthy canonical SSSS skill and scaffold, and at least one configured Code Quality gate. Missing owner evidence fails closed; configured gates do not certify that tests passed.
+
+## PM-REPO-02
+Resume existing registered, globally linked plugin by exact ID, preview/apply private origin through Git owner. Refuse invalid checkout, missing registered brain, mismatched owner name, and incompatible or stale plan; no duplicate checkout, re-scaffold, public repository or push.
+
+
+## PM-DOC-NAMING-01 — 2026-12-17
+Accept Project Manager's existing canonical filename variants without requiring duplicate documents. Preserve selection precedence, reject missing/empty files and require a real tracker Action Log.
+
+
+### 2026-12-17 — Manifest Home audit
+The lifecycle audit resolves the native Home from manifest ui.home and its declared panel module, supporting relative .js and .mjs files. Missing or escaping modules fail closed. Filename-specific presence is informational only.

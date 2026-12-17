@@ -145,9 +145,10 @@ export function resolveExpectedVersions(root = SELF_ROOT) {
   };
 }
 
-function defaultTotalRecallJson(args) {
+function defaultTotalRecallJson(args, cwd) {
   try {
     return JSON.parse(execFileSync("total-recall", args, {
+      cwd,
       encoding: "utf8",
       maxBuffer: 16 * 1024 * 1024,
       timeout: 15_000,
@@ -408,7 +409,7 @@ function checkSkills(checkoutReal, manifest, manifestError) {
   };
 }
 
-function checkBrainAndSsss(checkoutReal, registeredBrains) {
+function checkBrainAndSsss(checkoutReal, registeredBrains, probe) {
   const issues = [];
   const totalRecallDir = path.join(checkoutReal, ".agent", "skills", "total-recall");
   const hasTotalRecallDir = Boolean(safeStat(totalRecallDir)?.isDirectory());
@@ -419,9 +420,9 @@ function checkBrainAndSsss(checkoutReal, registeredBrains) {
   const hasMemoryVault = Boolean(safeStat(path.join(totalRecallDir, "memory-vault"))?.isDirectory());
   const hasTotalRecallSkill = Boolean(safeStat(path.join(totalRecallDir, "SKILL.md"))?.isFile());
   const hasSsssSkill = Boolean(safeStat(path.join(checkoutReal, ".agent", "skills", "ssss")));
-  const hasSsssVault = hasTotalRecallDir && (hasMemoryVault || hasTotalRecallSkill || hasSsssSkill);
+  const hasSsssVault = hasTotalRecallDir && hasMemoryVault && hasTotalRecallSkill && hasSsssSkill;
   if (hasTotalRecallDir && !hasSsssVault) {
-    issues.push(".agent/skills/total-recall is missing SSSS vault or skill files");
+    issues.push("project is missing its memory vault, Total Recall skill or SSSS skill");
   }
 
   let brainRegistryChecked = false;
@@ -441,13 +442,30 @@ function checkBrainAndSsss(checkoutReal, registeredBrains) {
     }
   }
 
+  // Ask the owning CLI to validate the canonical installation, not just paths.
+  const ssss = hasTotalRecallDir && brainRegistered
+    ? probe(["ssss", "status", "--json"], checkoutReal) : null;
+  const ssssVerified = ssss?.ok === true && ssss.skill?.ok === true && ssss.scaffold?.ok === true;
+  if (!ssssVerified) issues.push("canonical SSSS installation not verified (ssss status)");
   return {
     ok: issues.length === 0,
     hasTotalRecallDir,
     hasSsssVault,
+    ssssVerified,
     brainRegistered,
     brainRegistryChecked,
     issues,
+  };
+}
+
+function checkQualityGates(checkoutReal, probe) {
+  const report = probe(["code-quality", "gate", "list", "--json"], checkoutReal);
+  const gates = report?.ok === true && Array.isArray(report.items) ? report.items : [];
+  const configured = gates.length > 0 && gates.every(g => typeof g.id === "string" && g.id.trim());
+  return {
+    ok: configured,
+    gateIds: configured ? gates.map(g => g.id) : [],
+    issues: configured ? [] : ["Code Quality gate configuration is missing, empty or unverified"],
   };
 }
 
@@ -491,9 +509,24 @@ function checkProjectDocs(checkoutReal) {
       const projectName = projectEntry.name;
       const missingDocs = [];
       let hasActionLog = false;
+      // Match Project Manager's suite resolution (portfolio.mjs/readSuite).
+      const normalizedName = projectName.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      const files = new Map(fs.readdirSync(projectReal, { withFileTypes: true })
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .filter(entry => entry.isFile()).map(entry => [entry.name.toUpperCase(), entry.name]));
 
       for (const suffix of REQUIRED_PROJECT_DOC_SUFFIXES) {
-        const docName = `${projectName}_${suffix}`;
+        const kind = suffix.toUpperCase();
+        const preferred = `${projectName}_${suffix}`;
+        const docName = files.get(preferred.toUpperCase())
+          ?? files.get(`${normalizedName}_${kind}`)
+          ?? files.get(kind)
+          ?? (kind === "PROJECT_TRACKER.MD" ? (files.get("TRACKER.MD") ?? files.get(`${normalizedName}_TRACKER.MD`)) : undefined)
+          ?? (kind === "DEVELOPMENT_PLAN.MD" ? (files.get(`${normalizedName}_DEV_PLAN.MD`) ?? files.get("DEV_PLAN.MD")) : undefined);
+        if (!docName) {
+          missingDocs.push(preferred);
+          continue;
+        }
         const docPath = path.join(projectReal, docName);
         const { found } = resolveConfinedFile(checkoutReal, docPath);
         if (!found) {
@@ -588,9 +621,9 @@ function checkHomeUi(checkoutReal, manifest, manifestError) {
 
   const homeJsCheck = resolveConfinedFile(checkoutReal, path.join(checkoutReal, "ui", "home.js"));
   const hasHomeJs = Boolean(homeJsCheck.found);
-  if (!hasHomeJs) {
-    issues.push(homeJsCheck.escaped ? "ui/home.js escapes checkout" : "ui/home.js is missing for non-brick plugin");
-  }
+  // Legacy filename is informational; the manifest defines the actual Home.
+  let homeModule = null;
+  let hasHomeModule = false;
 
   if (declaresUiHome) {
     const elements = Array.isArray(manifest?.ui?.elements) ? manifest.ui.elements : null;
@@ -600,8 +633,14 @@ function checkHomeUi(checkoutReal, manifest, manifestError) {
     } else if (typeof homeEl.module !== "string" || !homeEl.module.trim()) {
       issues.push(`declared ui.home element "${uiHome}" is missing a module path`);
     } else {
-      const modPath = path.resolve(checkoutReal, homeEl.module.trim());
+      homeModule = homeEl.module.trim();
+      const modPath = path.resolve(checkoutReal, homeModule);
       const modCheck = resolveConfinedFile(checkoutReal, modPath);
+      hasHomeModule = Boolean(modCheck.found) && !modCheck.escaped;
+      if (homeEl.kind !== "panel") issues.push("declared ui.home must identify a panel");
+      if (path.isAbsolute(homeModule) || !/\.(?:m?js)$/.test(homeModule)) {
+        issues.push("declared ui.home module must be a relative JavaScript module");
+      }
       if (modCheck.escaped) {
         issues.push(`declared ui.home module escapes checkout: ${homeEl.module}`);
       } else if (!modCheck.found) {
@@ -616,6 +655,8 @@ function checkHomeUi(checkoutReal, manifest, manifestError) {
     declaresUiHome,
     uiHome,
     hasHomeJs,
+    homeModule,
+    hasHomeModule,
     hasDesignMd,
     issues,
   };
@@ -699,6 +740,7 @@ export function auditLifecycleCheckout({
   registeredBrains,
   expectedVersions,
   gitRunner = defaultGitRunner,
+  probe = defaultTotalRecallJson,
 } = {}) {
   const brains = registeredBrains !== undefined
     ? registeredBrains
@@ -734,7 +776,8 @@ export function auditLifecycleCheckout({
   const checks = {
     package: checkPackage(checkout, expected),
     skills: checkSkills(checkout, manifest, manifestError),
-    brainAndSsss: checkBrainAndSsss(checkout, brains),
+    brainAndSsss: checkBrainAndSsss(checkout, brains, probe),
+    qualityGates: checkQualityGates(checkout, probe),
     projectDocs: checkProjectDocs(checkout),
     homeUi: checkHomeUi(checkout, manifest, manifestError),
     gitRemote: checkGitRemote(checkout, gitRunner, gitRoot),

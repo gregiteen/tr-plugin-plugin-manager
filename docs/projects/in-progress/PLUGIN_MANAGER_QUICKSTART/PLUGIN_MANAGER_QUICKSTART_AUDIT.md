@@ -1,5 +1,12 @@
 # PLUGIN_MANAGER_QUICKSTART — Audit
 
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-03/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+Frozen graph and manifest parity do not establish trusted loaded code or actual effects.
+
+
 > **Project Prefix**: `PLUGIN_MANAGER_QUICKSTART`
 > **Kanban State**: 🏗️ In Progress
 > **Author**: Codex
@@ -109,3 +116,39 @@ An isolated pnpm 12.4.1 migration registered the same-parent staging directory i
 
 ## PM-REPO-01 repository initialization
 AI Safety Lab had no origin. Core already supports --github but Plugin Manager did not enable it. GitHub CLI session is absent even though Total Recall Git/Auth works; no implicit credential export or public repository is authorized. Core placeholder OWNER must be removed at its source.
+
+## Mandatory creator lifecycle
+Creator delegates to Core but previously did not request mandatory local provisioning; CLI optional, no-install skipped brain and docs absent. PM now owns provision hook.
+
+## Creator implementation evidence
+Plugin Manager always forwards --managed-lifecycle and verifies installed Core advertises it before mutation. Owner tests 25 pass/1 pre-existing fixture skip. Source Core focused suite 35 pass; local installed Core currently older and rejects managed create until coordinated release. Private GitHub policy unchanged.
+
+
+## PM-CREATE-TIMEOUT-01 (2026-12-17)
+Shopping's managed create was killed after 30 seconds, before origin setup. The create manifest has no operation timeout; Core plugin-runner therefore applies DEFAULT_TIMEOUT_MS=30000. Provisioning and inventory compilation are multi-stage and can exceed that bound. Core source 3.52.28 includes managed-lifecycle; installed 3.52.27 does not advertise it. The root-resolution and generated-version repairs are tracked in Core CREATOR-ROOT-01.
+
+## Packaged creator acceptance
+Empty shared brain integration and packed Core archive verification both passed. Actual CLI runner delegated through installed Plugin Manager to the matching Core executable with isolated PATH and HOME. No preinstalled owner or external source link. Both managed repositories had registered brains and five documents; no global fixture runtime link. Packed test reused existing Core node_modules to avoid redundant dependency installation; not a fresh npm install.
+
+## Fresh runtime dependency acceptance
+Fresh runtime acceptance passed PID 14082, exit 0, 27.19s. First attempt ENOTCACHED on omitted development metadata; corrected fixture copies exact Core package-lock into packed payload and runs npm ci --omit=dev --omit=optional --prefer-offline. Native SQLite query and bcrypt compare passed. Empty-brain default provisioning and actual Plugin Manager CLI delegation passed. No persistent test install or live dependency changes.
+
+
+2026-12-17 — Core prepublication help audit: 22 Plugin Manager commands failed because the dispatcher forwarded help into executable operations or delegated to Core. Owner help now returns manifest-derived usage before any operation. Test covers every declared subcommand with both help flags, empty PATH and isolated HOME. Owner suite: 28 passed, two explicit fixture skips, zero failures. Bundled projection and full Core audit require separate verification.
+
+## Creator owner version and upgrade acceptance
+Owner runtime versions advanced: Project Manager 0.2.7 and Plugin Manager 0.1.1. Owner suites 62/62 and 27/29 (2 optional skips); required-plugin suite 15/15, including restoration of both prior owner versions and missing runtime files without project-local duplicates. Package compatibility 16/16.
+
+## Lifecycle audit owner verification
+Previous lifecycle audit treated a directory or skill as sufficient SSSS evidence and did not inspect configured quality gates. New audit asks the SSSS status and Code Quality gate-list owners in the selected checkout. Focused audit 13/13 passed. Real Plugin Manager audit verified canonical SSSS and all three configured gates; only dirty Git status fails.
+
+## PM-REPO-02 resume existing scaffold
+Existing managed create cannot resume a registered plugin without origin and requires a separate gh identity despite working shared Git/Auth. Git owner now implements provision-private (private empty repo only, exact authenticated account, revision review and no push). Plugin Manager must delegate to this owner and preserve the existing scaffold.
+
+
+## PM-DOC-NAMING-01 — 2026-12-17
+MediaMix exposed a false negative: Project Manager reads all five unprefixed files with no missing docs, while lifecycle-audit reports five missing prefixed files. Source inspection confirms the owner resolver also supports normalized prefixes and legacy tracker/dev-plan aliases. Preserve nonempty file and Action Log checks.
+
+
+### 2026-12-17 — Manifest Home audit
+Home audit hardcoded ui/home.js and rejected the valid manifest-declared Code Quality ui/home.mjs. Live regression isolated the false negative. Keep actual module confinement and missing-file rejection.

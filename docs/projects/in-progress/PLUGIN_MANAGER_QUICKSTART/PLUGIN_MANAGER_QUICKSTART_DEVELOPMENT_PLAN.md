@@ -1,5 +1,12 @@
 # PLUGIN_MANAGER_QUICKSTART — Development Plan
 
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-03/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+Extend lifecycle audit and isolated packed install with provenance/negative drift. Independent app scaffolds preserved; no broad repin/install.
+
+
 > **Project Prefix**: `PLUGIN_MANAGER_QUICKSTART`
 > **Kanban State**: 🏗️ In Progress
 > **Author**: Codex
@@ -27,3 +34,36 @@ Exercise first provisioning with an empty global virtual store and use the resul
 
 ## PM-REPO-01
 1. Test private-default, explicit local-only, conflicting flags and help behavior. 2. Fix Core placeholder and authenticated identity handling; test offline without network. 3. Verify installed owner and record any Auth-to-GitHub CLI handoff/release blocker.
+
+## Mandatory creator lifecycle
+Update creator forwarding and help; test private/public/offline flag paths, run owner gates and integrate with Core source. Keep publication explicit.
+
+
+## PM-CREATE-TIMEOUT-01
+Set a ten-minute operation-specific deadline within the existing manifest maximum. Add a manifest regression test. Run owner tests and plugin compliance; separately verify full live provisioning against released Core and authenticated GitHub, without creating a duplicate Shopping repo.
+
+## Packaged creator acceptance
+Fresh-brain and archive CLI tests passed; retain as repeatable creator regression. Verify a clean dependency installation and complete exact-revision Core gate before release.
+
+## Fresh runtime dependency acceptance
+Fresh dependency-install and packed CLI acceptance verified. Full clean revision Core gate and upgrade propagation still required.
+
+
+Prepublication blocker: synchronize the owner help correction into the bundled projection at a reviewed owner revision, verify the actual Core help audit and retain the owner regression. Owner test suite 28 pass, 2 opt-in skips. No live provisioning or publication in this check.
+
+## Creator owner version and upgrade acceptance
+Owner version coherence, default restoration and package checks verified. Full exact-revision release gate remains pending. Git-linked owner upgrades retain explicit source ownership.
+
+## Lifecycle audit owner verification
+Audit regression and real read-only CLI verification passed. Resync canonical Plugin Manager bundle and verify pins. Full Core quality lock remains owned by an active check, do not steal.
+
+## PM-REPO-02
+Add terminal-only resume-private command, test delegation and failures, execute real Shopping preview and apply only the reviewed private plan. Verify origin through Git Auth and lifecycle audit. Keep source commit and distribution separate.
+
+
+## PM-DOC-NAMING-01 — 2026-12-17
+Patch only document selection and add regression for plain five-doc sets, normalized prefixes, and missing/empty preferred tracker. Run focused lifecycle tests and real MediaMix audit; retain concurrent owner changes.
+
+
+### 2026-12-17 — Manifest Home audit
+Manifest Home audit regression added: valid .mjs accepted; missing and outside-checkout symlink rejected. Focused lifecycle tests 15/15; actual Code Quality Home audit passed. Retain other owner work and qualify full release separately.

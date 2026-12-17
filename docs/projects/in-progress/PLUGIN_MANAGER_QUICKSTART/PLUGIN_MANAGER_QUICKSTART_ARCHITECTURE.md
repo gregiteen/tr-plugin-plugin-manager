@@ -1,5 +1,12 @@
 # PLUGIN_MANAGER_QUICKSTART — Architecture
 
+## Cross-owner AI control integration — 2026-12-17 (IC-v2)
+
+**Proposed interfaces:** IC-03/08. Shared research design: `tr-plugin-ai-safety:research/ai-control-integration-20261217.md` (SHA-256 `f4eb1188083a6fad1fa4992cba21f0324352a68176a0368a95728a4e4e49bf98`).
+
+Plugin Manager install/lifecycle/admission; Core loader; Auth credentials; SSSS wire; Code Quality gates.
+
+
 > **Project Prefix**: `PLUGIN_MANAGER_QUICKSTART`
 > **Kanban State**: 🏗️ In Progress
 > **Author**: Codex
@@ -35,3 +42,36 @@ Verify the stage's pnpm store registration and register the final checkout path 
 
 ## PM-REPO-01
 Plugin Manager normalizes creation intent and delegates to Core. Core owns local scaffold, Git initialization and GitHub creation; authenticated account and remote identity must be verified, and no placeholder origin is valid. Existing Git/Auth ownership remains unchanged.
+
+## Mandatory creator lifecycle
+Plugin Manager forwards --managed-lifecycle to Core; Core coordinates canonical brain, required SSSS validation and PM/Code Quality owner provisioning.
+
+
+## PM-CREATE-TIMEOUT-01
+Plugin Manager owns the create subcommand's timeout declaration. Core runner resolves the existing timeout_ms contract and retains process supervision. The managed Core creator remains the only provisioning implementation; no second scaffold path or global timeout change.
+
+## Packaged creator acceptance
+Core defaults bootstrap Project Manager and Plugin Manager into one shared brain. Integration fixture uses disposable brain, real packaged bin and isolated PATH; optional owner override is development-only.
+
+## Fresh runtime dependency acceptance
+The packed runtime fixture uses a separate temporary npm dependency tree, with exact Core lock and package script approvals. Existing developer dependencies are not linked in fresh mode.
+
+
+Help is resolved in the Plugin Manager dispatcher before any operation or delegate. Descriptions and declared arguments come from the owner manifest. The handler does not spawn a child or inspect installed plugin state for help. Non-help dispatch is unchanged.
+
+## Creator owner version and upgrade acceptance
+Core retains the existing version-aware shared default refresh and pinned owner projection; no additional installer or per-project dependency copies.
+
+## Lifecycle audit owner verification
+Read-only owner probes use the resolved checkout as cwd and parse JSON; unavailable or negative SSSS/quality reports fail. No duplicate SSSS validation or gate implementation in Plugin Manager.
+
+## PM-REPO-02
+Use lifecycle audit to resolve the installed owner checkout and verify registered brain/SSSS and skill contract. Delegate exact name and reviewed revision to total-recall git provision-private in that checkout. Git/Auth own remote identity and credentials. Resume does not supersede push or release gates.
+
+
+## PM-DOC-NAMING-01 — 2026-12-17
+Align lifecycle document selection with Project Manager's case-insensitive regular-file lookup and prefix precedence, while retaining realpath confinement. This does not change project readiness or release verification.
+
+
+### 2026-12-17 — Manifest Home audit
+checkHomeUi resolves the manifest panel module via existing confined-file checks and records homeModule and hasHomeModule; hasHomeJs remains a compatibility field, not an acceptance requirement.
