@@ -311,6 +311,23 @@ test("auditLifecycleCheckout detects missing .agent/skills/total-recall, unregis
   assert.ok(failClosedReport.checks.brainAndSsss.issues.some((m) => m.includes("brain list")));
 });
 
+test("lifecycle audit names the owner's SSSS failure reason in the issue", (t) => {
+  const dir = makeFixture(t);
+  initGitRepo(dir);
+  const report = auditLifecycleCheckout({
+    pathArg: dir, expectedVersions: EXPECTED,
+    registeredBrains: [{ kind: "project", path: dir, exists: true }],
+    probe: (args) => args[0] === "ssss"
+      ? { ok: false, skill: { ok: false, error: "SSSS portable core is stale: core/SKILL.md" }, scaffold: { ok: false, error: "SSSS scaffold receipt is stale or invalid" } }
+      : { ok: true, items: [{ id: "test" }] },
+  });
+  assert.equal(report.checks.brainAndSsss.ssssVerified, false);
+  assert.ok(report.checks.brainAndSsss.issues.some((message) =>
+    message.includes("canonical SSSS installation not verified") &&
+    message.includes("SSSS portable core is stale: core/SKILL.md") &&
+    message.includes("SSSS scaffold receipt is stale or invalid")));
+});
+
 test("owner checks reject missing SSSS payload and missing or empty quality gates", (t) => {
   const dir = makeFixture(t);
   initGitRepo(dir);
