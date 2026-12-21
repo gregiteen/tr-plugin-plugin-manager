@@ -266,19 +266,21 @@ function registerMigratedProject(store, stage, root) {
   }
 }
 
-export async function migrateDependency(owner, { apply, quiesced, sharedHost, provisionFirst }) {
+export async function migrateDependency(owner, { apply, quiesced, sharedHost, provisionFirst, allowStoreTarget = false }) {
   assertOwner(owner);
-  if (provisionFirst && sharedHost !== undefined) throw new Error("Choose one of --provision-first or --shared-host");
+  if ([provisionFirst, allowStoreTarget, sharedHost !== undefined].filter(Boolean).length > 1) {
+    throw new Error("Choose one of --provision-first, --allow-store-target, or --shared-host");
+  }
   if (!apply) return { status: "preview", owner, changes: [MANIFEST, WORKSPACE, PNPM_LOCK, "node_modules"] };
   requireQuiesced(quiesced);
-  if (!provisionFirst && !path.isAbsolute(sharedHost ?? "")) {
+  if (!provisionFirst && !allowStoreTarget && !path.isAbsolute(sharedHost ?? "")) {
     throw new Error("Apply requires --shared-host with the proven absolute package realpath or --provision-first");
   }
   const root = owner.checkout;
   verifyWorkspaceScope(root);
   const store = globalVirtualStore(path.dirname(root));
-  const expected = provisionFirst ? null : approvedHost(store, sharedHost, owner.exactVersion);
-  if (provisionFirst && (owner.installed.layout !== "checkout-copy" || owner.installed.symlink)) {
+  const expected = (provisionFirst || allowStoreTarget) ? null : approvedHost(store, sharedHost, owner.exactVersion);
+  if ((provisionFirst || allowStoreTarget) && (owner.installed.layout !== "checkout-copy" || owner.installed.symlink)) {
     throw new Error("First provisioning requires a regular npm host tree in the selected checkout");
   }
   const lockHost = expected ?? owner.installed.realpath;
@@ -290,13 +292,13 @@ export async function migrateDependency(owner, { apply, quiesced, sharedHost, pr
       verifyRuntime(root, store, expected, owner.exactVersion);
       return { status: "already-shared", owner, sharedHost: expected };
     }
-    assertAvailableTarget(owner, store, expected);
+    if (!allowStoreTarget) assertAvailableTarget(owner, store, expected);
     const yaml = createRequire(path.join(lockHost, MANIFEST))("yaml");
-    return migrateOwner(owner, store, expected, yaml);
+    return migrateOwner(owner, store, expected, yaml, { allowStoreTarget });
   });
 }
 
-function migrateOwner(owner, store, expected, yaml) {
+function migrateOwner(owner, store, expected, yaml, { allowStoreTarget = false } = {}) {
   const { checkout: root, exactVersion: version } = owner;
   const manifestFile = path.join(root, MANIFEST);
   const manifest = regularFile(manifestFile);
@@ -355,7 +357,7 @@ function migrateOwner(owner, store, expected, yaml) {
     if (!regularFile(stagedLock).equals(frozen)) throw new Error("Frozen install changed the staged lockfile");
     const target = expected ?? approvedHost(store, inspectHost(stage, store).realpath ?? "", version);
     verifyRuntime(stage, store, target, version);
-    assertAvailableTarget(owner, store, expected);
+    if (!allowStoreTarget) assertAvailableTarget(owner, store, expected);
     assertIdle(owner);
     assertUnchanged(root, snapshot);
 

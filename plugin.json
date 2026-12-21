@@ -90,12 +90,13 @@
         "description": "Preview, provision the first shared target, or migrate one owner to an approved shared target",
         "effect": "write",
         "output": "json",
-        "timeout_ms": 600000,
+        "timeout_ms": 1200000,
         "args": [
           { "name": "plugin", "flag": "--plugin", "type": "string", "label": "Installed plugin ID", "required": true },
           { "name": "checkout", "flag": "--checkout", "type": "string", "label": "Absolute owner checkout path", "required": true },
           { "name": "sharedHost", "flag": "--shared-host", "type": "string", "label": "Approved absolute shared host realpath" },
           { "name": "provisionFirst", "flag": "--provision-first", "type": "boolean", "label": "Provision the first shared target for this exact version" },
+          { "name": "allowStoreTarget", "flag": "--allow-store-target", "type": "boolean", "label": "Accept any verified matching version inside the configured global virtual store" },
           { "name": "apply", "flag": "--apply", "type": "boolean", "label": "Apply the migration" },
           { "name": "quiesced", "flag": "--quiesced", "type": "boolean", "label": "Checkout users and installers have been stopped" }
         ]
