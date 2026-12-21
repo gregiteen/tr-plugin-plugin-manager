@@ -214,6 +214,7 @@ function currentInventory(owner, store) {
 function assertAvailableTarget(owner, store, expected) {
   const { groups } = currentInventory(owner, store);
   const targets = groups.find(({ version }) => version === owner.exactVersion)?.targets ?? [];
+  if (expected && targets.some(({ realpath }) => inside(store, realpath) && realpath === expected)) return;
   const conflict = targets.find(({ realpath }) => inside(store, realpath) && realpath !== expected);
   if (conflict) {
     const action = expected ? "" : " Use --shared-host with the approved target.";
@@ -333,7 +334,7 @@ function migrateOwner(owner, store, expected, yaml) {
     const allowBuilds = builds.length ? `\nallowBuilds:\n${builds.map((name) => `  ${JSON.stringify(name)}: true`).join("\n")}` : "";
     const configuredOverrides = Object.entries(overrides).map(([name, spec]) => `  ${JSON.stringify(name)}: ${JSON.stringify(spec)}`);
     const overrideConfig = configuredOverrides.length ? `\noverrides:\n${configuredOverrides.join("\n")}` : "";
-    fs.writeFileSync(path.join(stage, WORKSPACE), `nodeLinker: isolated\nvirtualStoreType: global\npackageImportMethod: hardlink${allowBuilds}${overrideConfig}\n`);
+    fs.writeFileSync(path.join(stage, WORKSPACE), `nodeLinker: isolated\nvirtualStoreType: global\npackageImportMethod: auto${allowBuilds}${overrideConfig}\n`);
     const storeDir = path.dirname(path.dirname(store));
     run("pnpm", ["--store-dir", storeDir, "import"], { cwd: stage, timeout: 180_000 });
     const stagedLock = path.join(stage, PNPM_LOCK);
@@ -343,7 +344,7 @@ function migrateOwner(owner, store, expected, yaml) {
       return document.toJS();
     });
     const verifiedLockResolutions = verifyImportedLock(lock, projectLockDocument(documents));
-    run("pnpm", ["--store-dir", storeDir, "install", "--frozen-lockfile", "--prod=false"], { cwd: stage, timeout: 300_000 });
+    run("pnpm", ["--store-dir", storeDir, "install", "--frozen-lockfile", "--prefer-offline", "--prod=false"], { cwd: stage, timeout: 300_000 });
     if (!regularFile(stagedLock).equals(frozen)) throw new Error("Frozen install changed the staged lockfile");
     const target = expected ?? approvedHost(store, inspectHost(stage, store).realpath ?? "", version);
     verifyRuntime(stage, store, target, version);
