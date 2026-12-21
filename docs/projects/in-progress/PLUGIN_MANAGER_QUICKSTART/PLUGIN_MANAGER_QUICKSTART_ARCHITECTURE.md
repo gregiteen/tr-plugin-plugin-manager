@@ -87,3 +87,6 @@ checkHomeUi resolves the manifest panel module via existing confined-file checks
 
 ## 2026-12-17 — External dependency-store placement
 globalVirtualStore resolves the canonical Core storage policy and explicit pnpm --store-dir. Both staged and live dependency projection directories remain on the checkout filesystem for atomic exchange; package contents and global virtual-store links are on the configured store. Preserve before/after runtime verification and registration. Audit child timeout now 120s and enclosing manifest 300s.
+
+## PM-SKILL-AUDIT-01 — 2026-12-18
+`auditSkills` reads each installed plugin's `plugin.json`, requires `manifest.skills` to be a non-empty array, and resolves every entry's `path` within the plugin directory. A failed entry contributes its `id` to `missingSkillFiles`; compliance is `hasSkillsArr && missingSkillFiles.length === 0`. Root `SKILL.md` is not consulted. The text output lists `manifest.skills`, `SKILL.md`, and `missing=[...]` for failures. Test fixture points `HOME` at a temp dir holding `.agent/skills/total-recall/plugins/<id>/plugin.json` plus skill files.

@@ -164,3 +164,16 @@ Home audit hardcoded ui/home.js and rejected the valid manifest-declared Code Qu
 
 ## 2026-12-17 — External dependency-store placement
 Live dependency audit failed at a 30-second child CLI timeout. Source also resolved pnpm's ambient store and rejected a separate-volume global store. Mini workspace measured 62,079,912 KiB; registered cleanup found zero remaining checkout candidates. Existing shared external store has 3.3 TiB available.
+
+## 2026-12-18 — audit-skills strictness and pi skill declaration (PM-SKILL-AUDIT-01)
+
+Greg asked whether all plugin skills ship with their plugins and what the bundled plugin list should be. Evidence gathered before editing: `total-recall plugin available` returned 16 bundled plugins, each declaring `skills[]` in `plugin.json` and shipping `skills/<id>/SKILL.md`; `total-recall plugin-manager audit-skills` returned 68/69 compliant with one gap, `pi` (`manifest.skills=false`, root `SKILL.md=false`), even though `tr-plugin-pi` already has `skills/pi/SKILL.md`.
+
+Audit found two defects at the source:
+
+| ID | Severity | Finding | Evidence | Impact | Disposition |
+| --- | --- | --- | --- | --- | --- |
+| PM-AUDIT-SKILLS-01 | P2-medium | `auditSkills` accepted a plugin with no `manifest.skills` as compliant when a stray root `SKILL.md` existed, and never checked that a declared skill path resolves on disk | `cli.mjs` pre-change: `hasSkillFile = exists(root SKILL.md) || (hasSkillsArr && some(declared path exists))` | A plugin could pass the audit without a manifest-declared skill, or with a dangling declared path | Require non-empty `manifest.skills` and every declared path to resolve to an existing file; report `missingSkillFiles`; root `SKILL.md` alone no longer passes |
+| PM-PI-SKILL-01 | P2-medium | `tr-plugin-pi` shipped `skills/pi/SKILL.md` but its `plugin.json` had no `skills` entry | `plugin.json` lines 87–90 before; `skills/pi/SKILL.md` present | Plugin appeared non-compliant and its skill was undeclared | Added `skills: [{id: "pi", path: "./skills/pi/SKILL.md"}]`; `plugin info pi` Valid; `plugin-check` passed |
+
+Verification: `total-recall plugin-manager audit-skills --json` → `{ok: true, total: 69, compliant: 69, missing: []}`; full code-quality on plugin-manager repo exit 0 (`ssss-validate`, `plugin-compliance`, `test`), including new `test/audit-skills.test.mjs` (4 cases: compliant, no manifest.skills, dangling path, stray root SKILL.md). `tr-plugin-pi` has no registered project brain, so its full gate could not run; manifest validation and plugin-check passed.

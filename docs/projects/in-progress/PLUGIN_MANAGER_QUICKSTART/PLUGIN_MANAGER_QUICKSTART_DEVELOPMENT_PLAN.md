@@ -79,3 +79,9 @@ Manifest Home audit regression added: valid .mjs accepted; missing and outside-c
 
 ## 2026-12-17 — External dependency-store placement
 7 focused dependency tests passed, one real owner integration fixture skipped; plugin contract passed. Qualify cross-volume projection and complete real inventory before invoking any migration on production checkout. Do not assert quiescence from absent process evidence alone. Record rollback and finalization separately.
+
+## PM-SKILL-AUDIT-01 — 2026-12-18
+1. Add `test/audit-skills.test.mjs` covering compliant plugin, missing `manifest.skills`, dangling declared path (`missingSkillFiles`), and stray root `SKILL.md`.
+2. Add `skills` declaration to `tr-plugin-pi` manifest (existing `skills/pi/SKILL.md`).
+3. Verify `audit-skills --json` → 69/69, `plugin info pi` Valid, `plugin-check` passed, full code-quality exit 0.
+4. Record the skill declaration decision in `tr-plugin-pi` (no project brain there yet; follow-up to register it).

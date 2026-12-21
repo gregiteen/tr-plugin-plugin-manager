@@ -3,7 +3,7 @@ name: plugin-manager
 description: Autonomous plugin lifecycle manager for Total Recall plugins (create, install, update, refresh, info, library, vendor, audit-skills, and audit-lifecycle).
 repo_scoped: false
 metadata:
-  version: "0.1.4"
+  version: "0.1.5"
 ---
 
 # Plugin Manager (`total-recall plugin-manager` / `total-recall plugin`)

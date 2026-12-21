@@ -83,3 +83,6 @@ The lifecycle audit resolves the native Home from manifest ui.home and its decla
 
 ## 2026-12-17 — External dependency-store placement
 Dependency migration must honor Core's verified dependency-storage policy, not ambient package-manager configuration. Reject a pnpm store outside the configured root. Keep exact lock graph/native runtime verification, quiescence checks and rollback. Separate-volume source and store support must be proven with an actual fixture before fleet migration.
+
+## PM-SKILL-AUDIT-01 — 2026-12-18
+`audit-skills` must treat a plugin as compliant only when its manifest declares a non-empty `skills` array and every declared skill path resolves to an existing file on disk. A stray root `SKILL.md` without a manifest declaration is not compliance. The audit must report `missingSkillFiles` for declared paths that do not resolve. Each plugin ships its own skill; the bundled set is the curated kernel-plus-infrastructure set, not every installed plugin.
