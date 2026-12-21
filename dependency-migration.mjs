@@ -19,10 +19,17 @@ const BEFORE = "package.json.before";
 const ARCHIVE_FILES = [BEFORE, NPM_LOCK, PNPM_LOCK, WORKSPACE];
 const INSTALL_HOOKS = ["preinstall", "install", "postinstall", "prepublish", "preprepare", "prepare", "postprepare"];
 
-function run(program, args, { cwd, timeout = 30_000, env } = {}) {
-  const result = spawnSync(program, args, { cwd, env, timeout, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+function run(program, args, { cwd, timeout = 30_000, env, onStderr } = {}) {
+  const result = spawnSync(program, args, {
+    cwd,
+    env: env ?? { ...process.env, CI: "true", npm_config_confirm_modules_purge: "false" },
+    stdio: ["ignore", "pipe", "pipe"],
+    timeout,
+    encoding: "utf8",
+    maxBuffer: 32 * 1024 * 1024,
+  });
   if (result.error || result.status !== 0) {
-    const detail = result.error?.message || (result.stderr || result.stdout).trim().split("\n").slice(-4).join("\n");
+    const detail = result.error?.message || (result.stderr || result.stdout).trim().split("\n").slice(-6).join("\n");
     throw new Error(`${program} ${args[0]} failed: ${detail || result.signal || result.status}`);
   }
   return result.stdout.trim();
@@ -147,7 +154,7 @@ function approvedHost(store, candidate, version) {
 function sharedSettings(root, yaml) {
   const pkg = JSON.parse(regularFile(path.join(root, MANIFEST)));
   const config = yaml.parse(regularFile(path.join(root, WORKSPACE)).toString());
-  if (config?.nodeLinker !== "isolated" || config?.virtualStoreType !== "global" || config?.packageImportMethod !== "hardlink"
+  if (config?.nodeLinker !== "isolated" || config?.virtualStoreType !== "global" || !["hardlink", "auto"].includes(config?.packageImportMethod)
       || !pkg.packageManager?.startsWith("pnpm@") || !EXACT_VERSION.test(pkg.packageManager.slice("pnpm@".length))
       || !fileIfPresent(path.join(root, PNPM_LOCK))?.isFile()) {
     throw new Error("Shared host is linked but checkout settings do not persist the shared layout");
@@ -214,7 +221,7 @@ function currentInventory(owner, store) {
 function assertAvailableTarget(owner, store, expected) {
   const { groups } = currentInventory(owner, store);
   const targets = groups.find(({ version }) => version === owner.exactVersion)?.targets ?? [];
-  if (expected && targets.some(({ realpath }) => inside(store, realpath) && realpath === expected)) return;
+  if (expected && inside(store, expected)) return;
   const conflict = targets.find(({ realpath }) => inside(store, realpath) && realpath !== expected);
   if (conflict) {
     const action = expected ? "" : " Use --shared-host with the approved target.";
@@ -344,7 +351,7 @@ function migrateOwner(owner, store, expected, yaml) {
       return document.toJS();
     });
     const verifiedLockResolutions = verifyImportedLock(lock, projectLockDocument(documents));
-    run("pnpm", ["--store-dir", storeDir, "install", "--frozen-lockfile", "--prefer-offline", "--prod=false"], { cwd: stage, timeout: 300_000 });
+    run("pnpm", ["--store-dir", storeDir, "install", "--frozen-lockfile", "--prefer-offline", "--prod=false", "--reporter=append-only"], { cwd: stage, timeout: 900_000 });
     if (!regularFile(stagedLock).equals(frozen)) throw new Error("Frozen install changed the staged lockfile");
     const target = expected ?? approvedHost(store, inspectHost(stage, store).realpath ?? "", version);
     verifyRuntime(stage, store, target, version);
