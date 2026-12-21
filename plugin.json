@@ -90,7 +90,8 @@
         "description": "Preview, provision the first shared target, or migrate one owner to an approved shared target",
         "effect": "write",
         "output": "json",
-        "timeout_ms": 1200000,
+        "timeout_ms": 600000,
+        "cli_timeout_ms": 1800000,
         "args": [
           { "name": "plugin", "flag": "--plugin", "type": "string", "label": "Installed plugin ID", "required": true },
           { "name": "checkout", "flag": "--checkout", "type": "string", "label": "Absolute owner checkout path", "required": true },
